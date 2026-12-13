@@ -69,7 +69,7 @@ async function loadUserData(){
   state.progress={}; (p.data||[]).forEach(r=>state.progress[r.lesson_id]=r);
   state.aiUsed=a.data?.msgs_used||0;
   state.days={}; (ad.data||[]).forEach(r=>state.days[r.day]={xp:r.xp,lessons:r.lessons});
-  await loadHearts();
+  await Promise.all([loadHearts(),loadGoals()]);
 }
 async function hydrate(session){
   let prof=null;
@@ -89,21 +89,21 @@ function inAdventSeason(){ const n=new Date(), m=n.getMonth(), d=n.getDate(); re
 function adventYear(){ const n=new Date(); return n.getMonth()===0?n.getFullYear()-1:n.getFullYear(); }
 
 function menu(){
-  const k=isKid(), m=[['home','🏠',L('Inicio','Home')],['bible','📖',L('Biblia','Bible')],['learn','🎓',L('Aprender','Learn')],['school','🧭',L('Descubre','Discover')]];
+  const k=isKid(), m=[['home','🏠',L('Inicio','Home')],['bible','📖',L('Biblia','Bible')],['learn','🎓',L('Aprender','Learn')],['practice','💪',L('Práctica','Practice')],['school','🧭',L('Descubre','Discover')]];
   if(inAdventSeason()) m.push(['advent','🎄',L('Adviento','Advent')]);
   m.push(['today','☀️',L('Devocional','Devotional')],['chat','💬',L('Tutor IA','AI Tutor')],['notebook','📓',k?L('Mi diario','My journal'):L('Cuaderno','Notebook')],['games','🧩',L('Juegos','Games')],['store','🛍️',L('Tienda','Store')]);
   if(!k) m.push(['haven','🕊️',L('Un espacio para ti','A place for you')],['churches','⛪',L('Iglesias','Churches')]);
   m.push(['plans','⭐',L('Planes','Plans')],['account','👤',L('Mi cuenta','My account')]);
   return m;
 }
-const MAIN_TABS=['home','bible','learn','chat'];
+const MAIN_TABS=['home','bible','learn','practice'];
 function tab(t){ if(!state.user){ show('login'); return; } state.tab=t; renderApp(); window.scrollTo(0,0); }
 function renderApp(){
   const m=menu(), on=k=>state.tab===k||(k==='games'&&state.tab==='quiz');
   const bar=[...m.filter(x=>MAIN_TABS.includes(x[0])),['more','☰',L('Más','More')]];
   $('side').innerHTML=m.map(([k,e,n])=>`<button class="${on(k)?'on':''}" onclick="tab('${k}')"><span class="e">${e}</span>${n}</button>`).join('');
   $('tabbar').innerHTML=bar.map(([k,e,n])=>`<button class="${state.tab===k||(k==='more'&&!MAIN_TABS.includes(state.tab))?'on':''}" onclick="tab('${k}')"><span class="e">${e}</span>${n}</button>`).join('');
-  const v={home:vHome,bible:vBible,school:vSchool,learn:vLearn,advent:vAdvent,chat:vChat,quiz:vQuiz,today:vToday,notebook:vNotebook,games:vGames,store:vStore,haven:vHaven,churches:vChurches,plans:vPlans,account:vAccount,more:vMore}[state.tab]||vHome;
+  const v={home:vHome,bible:vBible,school:vSchool,practice:vPractice,learn:vLearn,advent:vAdvent,chat:vChat,quiz:vQuiz,today:vToday,notebook:vNotebook,games:vGames,store:vStore,haven:vHaven,churches:vChurches,plans:vPlans,account:vAccount,more:vMore}[state.tab]||vHome;
   $('main').innerHTML=v();
   if(state.tab==='chat') chatInit();
   if(state.tab==='bible') bibInit();
@@ -157,6 +157,7 @@ function vHome(){
     <div style="flex:1"><b style="font-size:18px">${done?L('¡Meta de hoy cumplida!','Today\'s goal done!'):L('Meta de hoy','Today\'s goal')} · ${Math.min(lt,gt)}/${gt} ${L(gt===1?'lección':'lecciones',gt===1?'lesson':'lessons')}</b>
     <div class="muted" style="font-weight:600">${done?L('Tu racha está a salvo. ¡Sigue así!','Your streak is safe. Keep going!'):L('Completa lecciones para mantener tu racha 🔥','Finish lessons to keep your streak 🔥')}</div>
     <a class="btn-link" style="cursor:pointer;font-weight:800;font-size:14px;padding:0" onclick="goalModal()">${GOAL[u.goal||1][state.lang]} · ${L('Cambiar meta','Change goal')}</a></div></div>${weekDots()}</div>
+  ${monthCard()}
   ${advN!==null?`<div class="card advent-mini" onclick="tab('advent')"><div class="big">🎄</div><div style="flex:1"><b style="font-size:18px">${L('Calendario de Adviento','Advent Calendar')}</b><div style="opacity:.85;font-weight:600">${L('Ya puedes abrir la puerta de hoy','Today\'s door is ready to open')}</div></div><span class="btn btn-sun btn-sm">${L('Abrir','Open')}</span></div>`:''}
   ${nxt?`<div class="card click" style="margin-bottom:18px;display:flex;gap:16px;align-items:center" onclick="openLesson('${nxt.slug}')"><div class="node" style="width:64px;height:64px;font-size:28px;box-shadow:0 5px 0 var(--blue-d);flex-shrink:0">${nxt.emoji||'📖'}</div><div style="flex:1"><span class="tag">${L('Continuar aprendiendo','Keep learning')}</span><div style="font-weight:900;font-size:19px;margin-top:4px">${esc(en?nxt.title_en:nxt.title_es)}</div><div class="muted" style="font-weight:600">⏱ ${nxt.duration_min||5} min</div></div><span class="btn btn-primary btn-sm hide-m">${L('Empezar','Start')}</span></div>`:''}
   <div class="grid2" style="margin-bottom:0"><div class="card verse-card" style="margin-bottom:0!important"><span class="tag sun">${L('Versículo del día','Verse of the day')}</span><div class="verse">${esc(vt)}</div><b style="color:#9a6a00">${esc(vr)}</b><div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn btn-white btn-sm" onclick="shareVerse()">↗ ${L('Compartir','Share')}</button><button class="btn btn-white btn-sm" onclick="verseToNote()">📓 ${L('Guardar','Save')}</button><button class="btn btn-white btn-sm" onclick="askAbout('${L('Explícame','Explain')} ${esc(vr)}')">💬</button></div></div>
@@ -164,6 +165,7 @@ function vHome(){
   <div class="quick" style="margin-top:22px">
     <div class="card click" onclick="tab('bible')"><span class="e">📖</span>${L('Mi Biblia','My Bible')}</div>
     <div class="card click" onclick="tab('school')"><span class="e">🧭</span>${L('Descubre','Discover')}</div>
+    <div class="card click" onclick="tab('practice')"><span class="e">💪</span>${L('Práctica','Practice')}</div>
     <div class="card click" onclick="tab('games')"><span class="e">🧩</span>${L('Juegos y Quiz','Games & Quiz')}</div>
     <div class="card click" onclick="tab('notebook')"><span class="e">📓</span>${isKid()?L('Mi diario','My journal'):L('Cuaderno','Notebook')}</div>
     <div class="card click" onclick="tab('store')"><span class="e">🛍️</span>${L('Tienda','Store')}</div>
@@ -200,68 +202,6 @@ function vLearn(){
   const locked=ls.filter(l=>!canOpen(l)).length;
   if(!isPremium()&&locked) html+=`<div class="card center"><b>${L('Desbloquea toda la ruta','Unlock the whole path')}</b><p class="muted" style="font-weight:600;margin:4px 0 12px">${locked} ${L('lecciones más con Premium, y nuevas cada mes.','more lessons with Premium, and new ones every month.')}</p><button class="btn btn-primary" onclick="tab('plans')">${L('Ver Premium','See Premium')}</button></div>`;
   return html;
-}
-
-// ── Visor de lección (texto + ejercicios interactivos) ──
-let LS=null;
-async function openLesson(slug){
-  const l=state.lessons.find(x=>x.slug===slug); if(!l) return;
-  if(!canOpen(l)){ tab('plans'); toast(L('Esta lección es Premium ⭐','This lesson is Premium ⭐')); return; }
-  if(!isKid()&&!isPremium()&&!state.progress[l.slug]?.completed){ if(state.hearts.n<=0) await loadHearts(); if(state.hearts.n<=0){ heartsModal(false); return; } }
-  const steps=buildSteps(l,state.lang); if(!steps.length) return;
-  LS={l,steps,i:0,miss:0,ans:{}}; drawLesson();
-}
-function closeLesson(){ $('lesson')?.remove(); LS=null; if(state.user) renderApp(); }
-const EX=['check','fill','ref'];
-function exBody(s,i){
-  const a=LS.ans[i], answered=a!==undefined, ok=a===s.answer;
-  const opts=`<div id="opts">${s.options.map((o,k)=>`<button class="opt ${answered?(k===s.answer?'ok':k===a?'bad':''):''}" ${answered?'disabled':''} onclick="lessonAnswer(${k})">${esc(o)}</button>`).join('')}</div>`;
-  const fb=answered?`<div class="note" style="margin-top:12px;background:${ok?'var(--green-l)':'var(--sun-l)'}">${ok?'🎉 '+L('¡Correcto!','Correct!'):'💡 '+L('Casi.','Almost.')} ${s.type==='check'?esc(s.explain||''):(!ok?esc(s.options[s.answer]):'')}</div>`:'';
-  if(s.type==='fill'){
-    const blank=answered?`<span class="blank ok">${esc(s.options[s.answer])}</span>`:`<span class="blank">&nbsp;&nbsp;&nbsp;&nbsp;</span>`;
-    return `<span class="tag purple ex-tag">${L('Completa el versículo','Complete the verse')}</span><div class="fill">“${esc(s.before)} ${esc(s.head)}${blank}${esc(s.tail)} ${esc(s.after)}”<div style="font-family:var(--f-ui);font-size:14px;font-weight:800;font-style:normal;color:var(--muted);margin-top:6px">— ${esc(s.ref)}</div></div><div style="margin-top:22px">${opts}</div>${fb}`;
-  }
-  if(s.type==='ref') return `<span class="tag purple ex-tag">${L('¿De qué pasaje es?','Which passage is it?')}</span><div class="step-verse verse" style="margin-bottom:18px">“${esc(s.text)}”</div>${opts}${fb}`;
-  return `<h2 class="step-title">${esc(s.question)}</h2>${opts}${fb}`;
-}
-function drawLesson(){
-  const {steps,i}=LS, s=steps[i], last=i===steps.length-1, isEx=EX.includes(s.type), answered=LS.ans[i]!==undefined;
-  let body;
-  if(isEx) body=exBody(s,i);
-  else if(s.type==='verse') body=`<div class="step-verse verse">“${esc(s.text)}”<b>— ${esc(s.ref)}</b></div>`;
-  else body=`<h2 class="step-title">${esc(s.title||'')}</h2><div class="step-body">${nl2(s.body||'')}</div>${s.question?`<div class="step-q">🤔 ${esc(s.question)}</div>`:''}`;
-  let el=$('lesson'); if(!el){ el=document.createElement('div'); el.id='lesson'; el.className='ov'; document.body.appendChild(el); }
-  const hearts=isKid()?'':`<span class="hearts">❤️ ${state.hearts.unl?'∞':state.hearts.n}</span>`;
-  el.innerHTML=`<div class="ov-top"><button class="x" onclick="closeLesson()">✕</button><div class="bar"><i style="width:${Math.round(i/steps.length*100)}%"></i></div>${hearts}</div>
-  <div class="ov-body">${body}</div>
-  <div class="ov-foot"><div class="ov-foot-in">${i>0&&!isEx?`<button class="btn btn-white" onclick="lessonStep(-1)">←</button>`:''}<button class="btn btn-green btn-block" ${isEx&&!answered?'disabled':''} onclick="lessonStep(1)">${last?L('Terminar','Finish'):L('Continuar','Continue')}</button></div></div>`;
-  el.querySelector('.ov-body').scrollTop=0;
-}
-function lessonAnswer(k){
-  if(LS.ans[LS.i]!==undefined) return; LS.ans[LS.i]=k;
-  if(k!==LS.steps[LS.i].answer){ LS.miss++; loseHeart(); }
-  drawLesson();
-}
-async function loseHeart(){
-  if(isKid()||isPremium()) return;
-  const { data } = await db.rpc('lose_heart'); const r=data?.[0]; if(!r) return;
-  state.hearts={ n:r.o_hearts, next:r.o_next_in, unl:r.o_unlimited, at:Date.now() }; updateChips();
-  if(LS&&$('lesson')){ const hh=$('lesson').querySelector('.hearts'); if(hh) hh.textContent='❤️ '+(state.hearts.unl?'∞':state.hearts.n); }
-  if(r.o_hearts<=0&&LS) heartsModal(true);
-}
-function lessonStep(d){
-  if(d>0 && LS.i===LS.steps.length-1) return finishLesson();
-  LS.i=Math.max(0,LS.i+d); drawLesson();
-}
-async function finishLesson(){
-  const {l}=LS, prev=state.progress[l.slug], first=!prev?.completed, perfect=LS.miss===0, xp=(first?15:5)+(perfect?5:0), en=state.lang==='en';
-  const payload={ user_id:state.user.id, lesson_id:l.slug, progress:100, completed:true, updated_at:new Date().toISOString(), completed_at:new Date().toISOString() };
-  const q = prev ? db.from('lesson_progress').update(payload).eq('user_id',state.user.id).eq('lesson_id',l.slug) : db.from('lesson_progress').insert(payload);
-  const { error } = await q; if(error) console.warn('lesson_progress',error.message);
-  state.progress[l.slug]={...prev,...payload,created_at:prev?.created_at||payload.updated_at};
-  const res=await award(xp,1), gt=goalTarget(), lt=lessonsToday();
-  $('lesson').innerHTML=`<div class="ov-body"><div class="win"><div class="fx-pop">${lucerito(140,'wow')}</div><h2>${perfect?L('¡Lección perfecta!','Perfect lesson!'):L('¡Lección completada!','Lesson complete!')}</h2><p class="muted" style="font-weight:700">${esc(en?l.title_en:l.title_es)}</p><div style="margin:18px 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><span class="chip">⭐ +${xp} XP</span>${res?.gained?`<span class="chip">✨ +${res.gained}</span>`:''}${perfect?`<span class="chip">🎯 ${L('Sin errores','No mistakes')}</span>`:''}</div><p class="muted" style="font-weight:700">${lt>=gt?L('¡Meta diaria cumplida! 🔥','Daily goal reached! 🔥'):L('Meta de hoy','Today\'s goal')+': '+lt+'/'+gt}</p></div></div><div class="ov-foot"><div class="ov-foot-in">${isKid()?'':`<button class="btn btn-white" onclick="shareCard('lesson')">↗ ${L('Compartir','Share')}</button>`}<button class="btn btn-green btn-block" onclick="closeLesson()">${L('Seguir','Continue')}</button></div></div>`;
-  fxDone={ title:en?l.title_en:l.title_es, perfect }; fxConfetti(perfect?220:140);
 }
 
 // ══════════════ ADVIENTO ══════════════
@@ -462,7 +402,7 @@ function vAccount(){
   <div class="row"><span class="muted">${L('Meta diaria','Daily goal')}</span><b>${GOAL[u.goal||1][state.lang]} · ${goalTarget()} ${L(goalTarget()===1?'lección':'lecciones',goalTarget()===1?'lesson':'lessons')} <a class="btn-link" style="cursor:pointer;padding:0 0 0 6px" onclick="goalModal()">${L('Cambiar','Change')}</a></b></div>
   <div class="row"><span class="muted">${L('Mensajes IA este mes','AI messages this month')}</span><b>${state.aiUsed} / ${(isPremium()?AI_LIMIT.premium:AI_LIMIT.free)+(u.extra_msgs||0)}</b></div></div>
   <p class="muted" style="font-size:13px;font-weight:600;margin-bottom:18px">${isKid()?L('Las cuentas de niño se mantienen en modo niños para protegerlos. Si necesitas ayuda, escríbenos.','Kid accounts stay in kids mode to keep them safe. If you need help, write to us.'):''}</p>
-  <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn btn-white" onclick="toggleLang()">🌐 ${en?'Español':'English'}</button><button class="btn btn-white" onclick="tab('plans')">⭐ ${L('Planes','Plans')}</button><button class="btn btn-white" onclick="supportModal()">🛟 ${L('Ayuda y soporte','Help & support')}</button><button class="btn btn-white" onclick="signOut()">🚪 ${L('Cerrar sesión','Sign out')}</button></div>
+  <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn btn-white" onclick="toggleLang()">🌐 ${en?'Español':'English'}</button><button class="btn btn-white" onclick="Sfx.toggle();renderApp()">${Sfx.on()?'🔊 '+L('Sonido: sí','Sound: on'):'🔇 '+L('Sonido: no','Sound: off')}</button><button class="btn btn-white" onclick="tab('plans')">⭐ ${L('Planes','Plans')}</button><button class="btn btn-white" onclick="supportModal()">🛟 ${L('Ayuda y soporte','Help & support')}</button><button class="btn btn-white" onclick="signOut()">🚪 ${L('Cerrar sesión','Sign out')}</button></div>
   <p class="muted" style="font-size:13px;font-weight:600;margin-top:22px"><a href="terms.html" target="_blank">${L('Términos','Terms')}</a> · <a href="privacy.html" target="_blank">${L('Privacidad','Privacy')}</a></p>`;
 }
 

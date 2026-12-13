@@ -1,4 +1,4 @@
-// Genera ejercicios interactivos a partir del contenido de cada lección (sin texto extra que escribir):
+// Piezas para generar ejercicios a partir del contenido de cada lección (sin texto extra que escribir):
 //  · "fill": completa la palabra que falta del versículo
 //  · "ref":  ¿a qué pasaje pertenece este versículo?
 const STOP = {
@@ -39,17 +39,4 @@ function makeRef(step, lang, slug) {
   if (others.length < 2) return null;
   const opts = shuffle([step.ref, ...others]);
   return { type: 'ref', text: step.text, options: opts, answer: opts.indexOf(step.ref) };
-}
-// Devuelve la lista final de pasos de la lección: texto + ejercicios
-function buildSteps(l, lang) {
-  const base = (lang === 'en' ? l.steps_en : l.steps_es) || [], out = [];
-  const hasCheck = base.some(s => s.type === 'check');
-  base.forEach(s => {
-    out.push(s);
-    if (s.type === 'verse') {
-      const f = makeFill(s, lang); if (f) out.push(f);
-      if (!hasCheck) { const r = makeRef(s, lang, l.slug); if (r) out.push(r); }
-    }
-  });
-  return out;
 }

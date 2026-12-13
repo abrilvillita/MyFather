@@ -1,0 +1,56 @@
+/* ═══════════ Ejercicios, cofres, práctica y logros ═══════════ */
+.ex-sub{font-weight:700;margin:6px 0 14px;text-align:center}
+.ex-ref{display:block;font-family:var(--f-ui);font-size:14px;font-weight:800;font-style:normal;color:var(--muted);margin-top:6px}
+.again{background:var(--sun-l);color:#6b4b00;border-radius:12px;padding:8px 12px;font-weight:800;font-size:13px;margin-bottom:14px;text-align:center}
+.buddy-say{display:flex;gap:12px;align-items:center;margin-bottom:6px}
+.buddy-say .step-title{margin:0}
+.tf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:18px}
+.tf .opt{display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.tf .opt span{font-size:34px}
+.intr{display:flex;flex-wrap:wrap;gap:8px 6px;justify-content:center;margin:10px 0 14px}
+.intr button{border:2px solid var(--line);background:#fff;border-radius:12px;padding:8px 10px;font:italic 600 19px var(--f-verse);color:var(--ink);box-shadow:0 3px 0 var(--line)}
+.intr button.ok{background:var(--green-l);border-color:var(--green)}
+.intr button.bad{background:var(--red-l);border-color:var(--red)}
+.wchip.letter{min-width:46px;font-size:22px;text-transform:none}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:8px}
+.match .opt{display:flex;align-items:center;width:100%;min-height:58px;justify-content:center;text-align:center;font-size:15px}
+.match .opt.sel{border-color:var(--blue);background:var(--blue-l)}
+.match .opt.ok{opacity:.45}
+.mm-top{display:flex;justify-content:space-between;margin-bottom:12px}
+.ov-foot.good{background:var(--green-l);border-color:var(--green)}
+.ov-foot.miss{background:var(--red-l);border-color:var(--red)}
+.fb{max-width:640px;margin:0 auto 10px;width:100%;animation:fbin .18s}
+.fb b{display:block;font-size:19px;font-weight:900}
+.fb span{font-weight:700;font-size:14px}
+.ov-foot.good .fb{color:#14683f}.ov-foot.miss .fb{color:#a3232b}
+@keyframes fbin{from{transform:translateY(10px);opacity:0}}
+.combo{font-weight:900;color:#d95f13;white-space:nowrap;animation:pop .3s}
+@keyframes pop{50%{transform:scale(1.35)}}
+.win-chips{margin:16px 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.chest{display:flex;flex-direction:column;align-items:center;gap:6px;margin:6px auto 18px;padding:16px 26px;border:3px dashed var(--sun);background:var(--sun-l);border-radius:22px;color:var(--ink);font-size:15px}
+.chest-ico{font-size:58px;line-height:1.1;display:block;animation:wiggle 1.4s infinite}
+.chest.opening .chest-ico{animation:wiggle .12s infinite}
+.chest.opened{border-style:solid;background:#fff}
+.chest.opened .chest-ico{animation:pop .4s}
+@keyframes wiggle{0%,70%,100%{transform:rotate(0)}76%{transform:rotate(-9deg)}84%{transform:rotate(9deg)}92%{transform:rotate(-5deg)}}
+.p-hero .e{font-size:44px;display:block}
+.p-hero h3{font-size:21px;font-weight:900;margin:4px 0}
+.p-hero p{font-weight:600;color:var(--muted);font-size:14px}
+.p-hero.c-blue{background:linear-gradient(150deg,#fff,var(--blue-l))}
+.p-hero.c-sun{background:linear-gradient(150deg,#fff,var(--sun-l))}
+
+.month-card{display:flex;gap:16px;align-items:center;margin-bottom:18px}
+.month-card b{display:block;font-size:18px;margin:4px 0 6px}
+.month-card .bar{height:12px}
+.medal{width:var(--ms);height:var(--ms);flex-shrink:0;border-radius:50%;display:grid;place-items:center;background:radial-gradient(circle at 35% 30%,#fff 0 18%,#FFE9A6 40%,#FFC83D 100%);border:5px solid var(--mc);box-shadow:0 4px 0 rgba(0,0,0,.14),inset 0 0 0 3px #fff}
+.medal span{font-size:calc(var(--ms)*.46);line-height:1}
+.medal.off{filter:grayscale(1);opacity:.45}
+.medals{display:flex;flex-wrap:wrap;gap:14px}
+.badges{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:10px}
+.stamp{background:#fff;border:2px dashed var(--line);border-radius:18px;padding:12px 6px;text-align:center;opacity:.55}
+.stamp div{font-size:34px;filter:grayscale(1)}
+.stamp b{display:block;font-size:12px;line-height:1.25}
+.stamp small{color:var(--muted);font-weight:800;font-size:11px}
+.stamp.on{opacity:1;border-style:solid;border-color:var(--sun);background:var(--sun-l);transform:rotate(-2deg)}
+.stamp.on:nth-child(even){transform:rotate(2deg)}
+.stamp.on div{filter:none}
