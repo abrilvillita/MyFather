@@ -49,6 +49,7 @@ async function exportData(btn){
   const out={ exported_at:new Date().toISOString(), account:{ email:state.user.email } };
   const get=async t=>{ const { data, error }=await db.from(t).select('*'); out[t]=error?L('no disponible','not available'):data; };
   await Promise.all(['player','lesson_progress','activity_days','notes','bible_marks','chat_sessions','ai_usage'].map(get));
+  if(socialOn()){ const { data }=await db.rpc('group_mine'); if(data) out.group_messages=data; }
   const { data:prof }=await db.from('profiles').select('*').eq('id',state.user.id).maybeSingle(); out.profile=prof;
   if(socialOn()){ const { data }=await db.rpc('social_friends'); if(data) out.friends={ following:data.following.map(x=>x.username), followers:data.followers.map(x=>x.username) }; }
   const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([JSON.stringify(out,null,2)],{type:'application/json'})); a.download='myfather-mis-datos.json'; a.click(); setTimeout(()=>URL.revokeObjectURL(a.href),5000);

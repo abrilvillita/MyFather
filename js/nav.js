@@ -8,7 +8,7 @@ const Nav=(()=>{
   const isRoot=v=>(v.page==='landing'&&!state.user)||(v.page==='app'&&v.tab==='home'&&!v.sub);
   const overlays=()=>document.querySelectorAll('.modal,.ov,.sheet');
   // dentro de Biblia y Descubre también hay "pantallas"
-  const appView=()=>({page:'app',tab:state.tab,sub:state.tab==='bible'?state.bib.view:state.tab==='school'?state.art:state.tab==='profile'?state.viewUser:state.tab==='friends'?state.socialTab:undefined,bib:{...state.bib}});
+  const appView=()=>({page:'app',tab:state.tab,sub:state.tab==='bible'?state.bib.view:state.tab==='school'?state.art:state.tab==='profile'?state.viewUser:state.tab==='friends'?state.socialTab:state.tab==='groups'?state.group:undefined,bib:{...state.bib}});
   // cuántos "atrás" tiene sentido atrapar ahora mismo
   const logical=()=>stack.length+overlays().length+($('lesson')&&LS?LS.i:0);
   function sync(){ while(depth<logical()) history.pushState({mf:++depth},''); }
@@ -33,7 +33,7 @@ const Nav=(()=>{
   }
   function restore(v){
     restoring=true;
-    if(v.page==='app'&&state.user){ state.tab=v.tab; if(v.tab==='bible') state.bib={...v.bib,v:0}; if(v.tab==='school') state.art=v.sub; if(v.tab==='profile') state.viewUser=v.sub; if(v.tab==='friends') state.socialTab=v.sub; renderApp(); }
+    if(v.page==='app'&&state.user){ state.tab=v.tab; if(v.tab==='bible') state.bib={...v.bib,v:0}; if(v.tab==='school') state.art=v.sub; if(v.tab==='profile') state.viewUser=v.sub; if(v.tab==='friends') state.socialTab=v.sub; if(v.tab==='groups') state.group=v.sub; renderApp(); }
     else if(v.page!=='app') show(v.page);
     else show('landing');
     cur=v; restoring=false; window.scrollTo(0,0);

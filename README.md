@@ -21,6 +21,7 @@ Lecciones cortas, rachas y retos para toda la familia, en español e inglés.
 | 🗺️ **El Camino** | 300 niveles de versículos con ejercicios, repaso y cofres |
 | 💪 **Práctica** | Repaso de tus lecciones, Parejas locas y tarjetas de palabras de la fe |
 | 🏆 **Ligas y amigos** | Divisiones semanales, seguir a amigos, rachas juntos y novedades (opcional, sin cuentas infantiles) |
+| 🤝 **Grupos** | Privados con código: peticiones de oración, mensajes y reto semanal |
 | 🙂 **Avatar y perfil** | Personaje editable, ropa, disfraces, medallas y logros |
 | 🧭 **Descubre** | Cómo leer la Biblia, la Trinidad, el origen del cristianismo y versículos para empezar |
 | 🛤️ **Caminos de lecciones** | Biblia, Iglesia, Vida y Valores, con ejercicios interactivos |
@@ -67,3 +68,7 @@ Reina-Valera 1909 (español) y World English Bible (inglés), ambos de dominio p
 <div align="center">
 <sub>Creado por <a href="https://github.com/abrilvillita">Abril Villa</a> · <a href="LICENSE">Todos los derechos reservados</a></sub>
 </div>
+
+## Emojis
+
+Los emojis en imagen son de [Microsoft Fluent Emoji](https://github.com/microsoft/fluentui-emoji), licencia MIT (ver `img/emoji/LICENSE.txt`).

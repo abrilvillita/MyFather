@@ -138,7 +138,7 @@ function friendsOpen(t){ state.socialTab=t; state.tab='friends'; renderApp(); wi
 function vFriends(){
   if(isKid()) return vPractice();
   if(!socialOn()) return `<h1 class="h1">👥 ${L('Amigos','Friends')}</h1>${socialIntro()}`;
-  return `<h1 class="h1">👥 ${L('Amigos','Friends')}</h1><div class="tracks">${[['feed','📰',L('Novedades','News')],['friends','🤝',L('Mis amigos','My friends')],['find','🔎',L('Buscar','Find')]].map(([k,e,n])=>`<button class="pill ${state.socialTab===k?'on':''}" onclick="friendsOpen('${k}')">${e} ${n}</button>`).join('')}</div>
+  return `<h1 class="h1">👥 ${L('Amigos','Friends')}</h1><div class="tracks">${[['feed','📰',L('Novedades','News')],['friends','🤝',L('Mis amigos','My friends')],['find','🔎',L('Buscar','Find')]].map(([k,e,n])=>`<button class="pill ${state.socialTab===k?'on':''}" onclick="friendsOpen('${k}')">${e} ${n}</button>`).join('')}<button class="pill" onclick="tab('groups')">🤝 ${L('Grupos','Groups')}</button></div>
   ${state.socialTab==='find'?`<form class="b-search" onsubmit="event.preventDefault();findPeople($('fr-q').value)"><input class="input" id="fr-q" placeholder="${L('Busca por usuario','Search by username')}" autocapitalize="off" enterkeyhint="search"><button class="btn btn-primary">🔎</button></form><div id="fr-res"></div><button class="btn btn-white btn-block" style="margin-bottom:16px" onclick="shareInvite()">🔗 ${L('Compartir mi enlace para que me sigan','Share my link so people can follow me')}</button>`:''}
   <div id="fr"><div class="empty">…</div></div>`;
 }

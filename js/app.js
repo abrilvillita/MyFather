@@ -93,7 +93,7 @@ function menu(){
   if(inAdventSeason()) m.push(['advent','🎄',L('Adviento','Advent')]);
   m.push(['today','☀️',L('Devocional','Devotional')],['chat','💬',L('Tutor IA','AI Tutor')],['notebook','📓',k?L('Mi diario','My journal'):L('Cuaderno','Notebook')],['games','🧩',L('Juegos','Games')],['store','🛍️',L('Tienda','Store')]);
   if(!k) m.push(['haven','🕊️',L('Un espacio para ti','A place for you')],['churches','⛪',L('Iglesias','Churches')]);
-  if(!k) m.push(['league','🏆',L('Ligas','Leagues')],['friends','👥',L('Amigos','Friends')]);
+  if(!k) m.push(['league','🏆',L('Ligas','Leagues')],['friends','👥',L('Amigos','Friends')],['groups','🤝',L('Grupos','Groups')]);
   m.push(['profile','🙂',L('Mi perfil','My profile')],['plans','⭐',L('Planes','Plans')],['account','⚙️',L('Ajustes','Settings')]);
   return m;
 }
@@ -104,12 +104,13 @@ function renderApp(){
   const bar=[...mainTabs().map(k=>m.find(x=>x[0]===k)),['more','☰',L('Más','More')]];
   $('side').innerHTML=m.map(([k,e,n])=>`<button class="${on(k)?'on':''}" onclick="tab('${k}')"><span class="e">${e}</span>${n}</button>`).join('');
   $('tabbar').innerHTML=bar.map(([k,e,n])=>`<button class="${state.tab===k||(k==='more'&&!mainTabs().includes(state.tab))?'on':''}" onclick="tab('${k}')"><span class="e">${e}</span>${n}</button>`).join('');
-  const v={home:vHome,bible:vBible,school:vSchool,practice:vPractice,league:vLeague,friends:vFriends,profile:vProfile,avatar:vAvatar,learn:vLearn,advent:vAdvent,chat:vChat,quiz:vQuiz,today:vToday,notebook:vNotebook,games:vGames,store:vStore,haven:vHaven,churches:vChurches,plans:vPlans,account:vAccount,more:vMore}[state.tab]||vHome;
+  const v={home:vHome,bible:vBible,school:vSchool,practice:vPractice,league:vLeague,friends:vFriends,groups:vGroups,profile:vProfile,avatar:vAvatar,learn:vLearn,advent:vAdvent,chat:vChat,quiz:vQuiz,today:vToday,notebook:vNotebook,games:vGames,store:vStore,haven:vHaven,churches:vChurches,plans:vPlans,account:vAccount,more:vMore}[state.tab]||vHome;
   $('main').innerHTML=v();
   if(state.tab==='chat') chatInit();
   if(state.tab==='bible') bibInit();
   if(state.tab==='league') leagueInit();
   if(state.tab==='friends') friendsInit();
+  if(state.tab==='groups') groupsInit();
   if(state.tab==='profile') profileInit();
   if(state.tab==='churches') churchesInit();
   if(state.tab==='notebook') nbInit();
