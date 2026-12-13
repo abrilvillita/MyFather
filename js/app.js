@@ -150,8 +150,8 @@ function vHome(){
   const nxt=nextLesson(), gt=goalTarget(), lt=lessonsToday(), pct=Math.min(100,Math.round(lt/gt*100)), done=lt>=gt, advN=adventTodayIndex(), d=state.devo;
   const dtitle=d?(en?d.title_en:d.title_es):'', dtxt=d?String((en?d.body_en:d.body_es)||'').replace(/[*_#]/g,'').slice(0,190)+'…':'';
   const read=localStorage.getItem('mf-read-'+localDate());
-  return `${xmasBanner()}<h1 class="h1">${g}, ${esc((u.name||'').split(' ')[0])} 👋</h1>
-  <p class="h-sub">${isKid()?L('¡Hoy vamos a aprender algo increíble de la Biblia!','Today we learn something amazing from the Bible!'):L('Un paso pequeño cada día hace una gran diferencia.','One small step a day makes a big difference.')}</p>
+  return `${xmasBanner()}<div class="hello"><div><h1 class="h1">${g}, ${esc((u.name||'').split(' ')[0])} 👋</h1>
+  <p class="h-sub">${isKid()?L('¡Hoy vamos a aprender algo increíble de la Biblia!','Today we learn something amazing from the Bible!'):L('Un paso pequeño cada día hace una gran diferencia.','One small step a day makes a big difference.')}</p></div>${fxBuddy()}</div>
   <div class="card" style="margin-bottom:18px"><div class="goal" style="margin-bottom:0"><div class="ring" style="--p:${pct}"><span>${done?'✅':'🎯'}</span></div>
     <div style="flex:1"><b style="font-size:18px">${done?L('¡Meta de hoy cumplida!','Today\'s goal done!'):L('Meta de hoy','Today\'s goal')} · ${Math.min(lt,gt)}/${gt} ${L(gt===1?'lección':'lecciones',gt===1?'lesson':'lessons')}</b>
     <div class="muted" style="font-weight:600">${done?L('Tu racha está a salvo. ¡Sigue así!','Your streak is safe. Keep going!'):L('Completa lecciones para mantener tu racha 🔥','Finish lessons to keep your streak 🔥')}</div>
@@ -257,7 +257,8 @@ async function finishLesson(){
   const { error } = await q; if(error) console.warn('lesson_progress',error.message);
   state.progress[l.slug]={...prev,...payload,created_at:prev?.created_at||payload.updated_at};
   const res=await award(xp,1), gt=goalTarget(), lt=lessonsToday();
-  $('lesson').innerHTML=`<div class="ov-body"><div class="win"><div class="big">${perfect?'🏆':'🎉'}</div><h2>${perfect?L('¡Lección perfecta!','Perfect lesson!'):L('¡Lección completada!','Lesson complete!')}</h2><p class="muted" style="font-weight:700">${esc(en?l.title_en:l.title_es)}</p><div style="margin:18px 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><span class="chip">⭐ +${xp} XP</span>${res?.gained?`<span class="chip">✨ +${res.gained}</span>`:''}${perfect?`<span class="chip">🎯 ${L('Sin errores','No mistakes')}</span>`:''}</div><p class="muted" style="font-weight:700">${lt>=gt?L('¡Meta diaria cumplida! 🔥','Daily goal reached! 🔥'):L('Meta de hoy','Today\'s goal')+': '+lt+'/'+gt}</p></div></div><div class="ov-foot"><div class="ov-foot-in"><button class="btn btn-green btn-block" onclick="closeLesson()">${L('Seguir','Continue')}</button></div></div>`;
+  $('lesson').innerHTML=`<div class="ov-body"><div class="win"><div class="fx-pop">${lucerito(140,'wow')}</div><h2>${perfect?L('¡Lección perfecta!','Perfect lesson!'):L('¡Lección completada!','Lesson complete!')}</h2><p class="muted" style="font-weight:700">${esc(en?l.title_en:l.title_es)}</p><div style="margin:18px 0;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><span class="chip">⭐ +${xp} XP</span>${res?.gained?`<span class="chip">✨ +${res.gained}</span>`:''}${perfect?`<span class="chip">🎯 ${L('Sin errores','No mistakes')}</span>`:''}</div><p class="muted" style="font-weight:700">${lt>=gt?L('¡Meta diaria cumplida! 🔥','Daily goal reached! 🔥'):L('Meta de hoy','Today\'s goal')+': '+lt+'/'+gt}</p></div></div><div class="ov-foot"><div class="ov-foot-in">${isKid()?'':`<button class="btn btn-white" onclick="shareCard('lesson')">↗ ${L('Compartir','Share')}</button>`}<button class="btn btn-green btn-block" onclick="closeLesson()">${L('Seguir','Continue')}</button></div></div>`;
+  fxDone={ title:en?l.title_en:l.title_es, perfect }; fxConfetti(perfect?220:140);
 }
 
 // ══════════════ ADVIENTO ══════════════
@@ -286,7 +287,7 @@ async function openDoor(n){
   const y=adventYear(), t0=new Date(), today=new Date(t0.getFullYear(),t0.getMonth(),t0.getDate());
   if(today<adventUnlockDate(n,y)){ toast(L('¡Todavía no! Esta puerta se abre en su fecha 🎁','Not yet! This door opens on its day 🎁')); return; }
   const d=ADVENT[state.lang][n], kid=isKid(), opened=advOpened(), first=!opened.includes(n);
-  if(first){ opened.push(n); localStorage.setItem('mf-adv-'+y,JSON.stringify(opened)); award(10); }
+  if(first){ opened.push(n); localStorage.setItem('mf-adv-'+y,JSON.stringify(opened)); award(10); fxConfetti(90); }
   const m=document.createElement('div'); m.className='modal'; m.id='advmodal';
   m.innerHTML=`<div class="card" style="max-width:520px;text-align:left"><div class="center"><span class="tag purple">${n===24?'🎅':n===25?'👑':L('Puerta','Door')+' '+(n+1)}</span><h2 style="font-size:26px;font-weight:900;margin:10px 0">${esc(d.t)}</h2></div>
   <div class="step-verse verse" style="font-size:18px;padding:16px">“${esc(d.v)}”<b>— ${esc(d.r)}</b></div>
@@ -347,7 +348,7 @@ async function startQuiz(){
 function vQuiz(){ return `<h1 class="h1">Quiz</h1><p class="h-sub">${L('7 preguntas rápidas. ¡Cada acierto suma XP!','7 quick questions. Every right answer earns XP!')}</p><div class="card center"><div style="font-size:64px">🎯</div><h2 style="margin:6px 0 14px">${L('¿Cuánto sabes de la Biblia?','How much do you know about the Bible?')}</h2><button class="btn btn-primary btn-lg" onclick="startQuiz()">${L('Empezar','Start')}</button></div>`; }
 function drawQuiz(){
   const Q=state.quiz;
-  if(Q.i>=Q.qs.length){ const xp=Q.score*3; award(xp); $('main').innerHTML=`<div class="win"><div class="big">${Q.score>=5?'🏆':'👏'}</div><h2>${Q.score} / ${Q.qs.length}</h2><p class="muted" style="font-weight:700">${Q.score>=5?L('¡Excelente!','Excellent!'):L('¡Buen intento! Sigue aprendiendo.','Good try! Keep learning.')}</p><div style="margin:16px 0"><span class="chip">⭐ +${xp} XP</span></div><button class="btn btn-primary" onclick="startQuiz()">${L('Jugar otra vez','Play again')}</button></div>`; return; }
+  if(Q.i>=Q.qs.length){ const xp=Q.score*3; award(xp); $('main').innerHTML=`<div class="win"><div class="fx-pop">${lucerito(130,Q.score>=5?'wow':'happy')}</div><h2>${Q.score} / ${Q.qs.length}</h2><p class="muted" style="font-weight:700">${Q.score>=5?L('¡Excelente!','Excellent!'):L('¡Buen intento! Sigue aprendiendo.','Good try! Keep learning.')}</p><div style="margin:16px 0"><span class="chip">⭐ +${xp} XP</span></div><button class="btn btn-primary" onclick="startQuiz()">${L('Jugar otra vez','Play again')}</button></div>`; if(Q.score>=5) fxConfetti(); return; }
   const q=Q.qs[Q.i], opts=(state.lang==='en'?q.opts_en:q.opts_es)||[];
   $('main').innerHTML=`<div class="bar" style="margin-bottom:20px"><i style="width:${Q.i/Q.qs.length*100}%"></i></div><h2 style="font-size:24px;font-weight:900;margin-bottom:18px">${esc(state.lang==='en'?q.q_en:q.q_es)}</h2><div id="opts">${opts.map((o,i)=>`<button class="opt" onclick="answerQuiz(${i})">${esc(o)}</button>`).join('')}</div><div id="qfb"></div>`;
 }
@@ -519,12 +520,15 @@ function toggleLang(){ state.lang=state.lang==='es'?'en':'es'; localStorage.setI
 function buildPublic(){
   const adv=inAdventSeason();
   $('page-landing').innerHTML=`<div class="wrap"><div class="nav"><div class="logo"><img src="logo.svg?v=7" alt="">MyFather</div><div class="nav-r"><button class="btn btn-link" onclick="toggleLang()">🌐 ${state.lang==='es'?'EN':'ES'}</button><button class="btn btn-white btn-sm" onclick="show('login')">${L('Entrar','Sign in')}</button><button class="btn btn-primary btn-sm" onclick="show('signup')">${L('Crear cuenta','Sign up')}</button></div></div>
-  <section class="hero"><div><span class="tag">${L('Para toda la familia','For the whole family')}</span><h1 style="margin-top:12px">${L('Aprende la Biblia',' Learn the Bible')} <em>${L('como un juego','like a game')}</em></h1><p class="lead">${L('Lecciones cortas, racha diaria, quiz y un tutor con IA que responde tus dudas. Hecho para adultos y para niños.','Short lessons, a daily streak, quizzes and an AI tutor that answers your questions. Made for adults and kids.')}</p><div class="hero-cta"><button class="btn btn-primary btn-lg" onclick="show('signup')">${L('Empezar gratis','Start free')}</button><button class="btn btn-white btn-lg" onclick="show('login')">${L('Ya tengo cuenta','I have an account')}</button></div></div>
-  <div class="hero-art"><div class="float a"><span class="tag sun">${L('Versículo del día','Verse of the day')}</span><div class="verse" style="font-weight:500;margin-top:6px">“Todo lo puedo en Cristo que me fortalece.”</div><small class="muted">Filipenses 4:13</small></div><div class="float b"><div class="big">🔥 7</div><div class="muted">${L('días de racha','day streak')}</div></div><div class="float c"><div>⭐ +15 XP</div><div class="muted" style="font-weight:700">${L('¡Lección completada!','Lesson complete!')}</div><div class="bar" style="margin-top:8px"><i style="width:80%"></i></div></div></div></section>
+  ${fxHero()}
   ${adv?`<div class="advent-banner"><div><h3>🎄 ${L('Calendario de Adviento','Advent Calendar')}</h3><div style="opacity:.9;font-weight:600">${L('Una puerta nueva cada día hasta Navidad. Gratis para todos.','A new door every day until Christmas. Free for everyone.')}</div></div><button class="btn btn-sun" onclick="show('signup')">${L('Abrir mi calendario','Open my calendar')}</button></div>`:''}
   <div class="feat-grid">${[['🛤️',L('Lecciones tipo juego','Game-style lessons'),L('Un camino de lecciones cortas, para adultos y para niños.','A path of short lessons, for adults and kids.')],['🔥',L('Racha y XP','Streak and XP'),L('Practica un poco cada día y mira cómo creces.','Practice a little each day and watch yourself grow.')],['💬',L('Tutor con IA','AI tutor'),L('Pregunta lo que quieras; responde con versículos.','Ask anything; it answers with Scripture.')],['🎯','Quiz',L('Pon a prueba lo aprendido.','Test what you have learned.')]].map(f=>`<div class="card feat"><div class="ico">${f[0]}</div><h3>${f[1]}</h3><p class="muted" style="font-weight:600">${f[2]}</p></div>`).join('')}</div>
+  ${fxSections()}
   <h2 class="sec-title">${L('Planes simples','Simple plans')}</h2><p class="sec-sub">${L('Empieza gratis. Mejora cuando quieras.','Start free. Upgrade whenever you like.')}</p>${plansHTML()}
+  ${fxCta()}
   <footer class="foot">© MyFather · <a href="terms.html">${L('Términos','Terms')}</a> · <a href="privacy.html">${L('Privacidad','Privacy')}</a> · <a href="support.html">${L('Ayuda','Help')}</a></footer></div>`;
+
+  fxReveal();
 
   const authShell=(id,title,sub,form,links)=>`<div class="auth"><div class="card auth-card"><div class="logo" style="justify-content:center;margin-bottom:10px" onclick="show('landing')"><img src="logo.svg?v=7" alt="">MyFather</div><h1>${title}</h1><p class="sub">${sub}</p><div class="err" id="err-${id}"></div>${form}<div class="auth-links">${links}</div></div></div>`;
   $('page-login').innerHTML=authShell('login',L('¡Qué bueno verte!','Good to see you!'),L('Entra para seguir con tu racha.','Sign in to keep your streak going.'),
@@ -544,6 +548,7 @@ db.auth.onAuthStateChange((ev)=>{ if(ev==='PASSWORD_RECOVERY') setTimeout(recove
 (async function boot(){
   document.body.insertAdjacentHTML('beforeend','<div class="toast" id="toast"></div>');
   buildPublic();
+  fxSnow();
   fetch(`${CF}/health`).then(r=>r.json()).then(j=>{ if(parseFloat(String(j.v||j.version||'0'))>=5){ state.v5=true; buildPublic(); if(state.user&&['plans','store'].includes(state.tab)) renderApp(); } }).catch(()=>{});
   const { data:{session} } = await db.auth.getSession();
   if(session && await hydrate(session)) enterApp(); else show('landing');

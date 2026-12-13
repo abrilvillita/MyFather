@@ -13,11 +13,7 @@ const closeModal=id=>$(id)?.remove();
 const monthName=(y,m)=>{ const s=new Date(y,m,1).toLocaleDateString(state.lang==='en'?'en-US':'es-MX',{month:'long',year:'numeric'}); return s[0].toUpperCase()+s.slice(1); };
 
 // ───────── Compartir / atajos ─────────
-function shareVerse(){
-  const v=state.verse, en=state.lang==='en'; if(!v) return;
-  const text=`“${en?v.verse_en:v.verse_es}” — ${en?v.ref_en:v.ref_es}\n\nmyfather.app`;
-  if(navigator.share) navigator.share({text}).catch(()=>{}); else navigator.clipboard?.writeText(text).then(()=>toast(L('Copiado 📋','Copied 📋')));
-}
+function shareVerse(){ shareCard('verse'); }
 function askAbout(t){ state.prefill=t; tab('chat'); }
 function verseToNote(){ const v=state.verse, en=state.lang==='en'; if(!v) return; const ref=en?v.ref_en:v.ref_es; tab('notebook'); nbEdit(null,{kind:'study',title:ref,verse_ref:ref,body:`“${en?v.verse_en:v.verse_es}”\n\n`+nbTemplate('study')}); }
 function devoToNote(){ const d=state.devo, en=state.lang==='en'; if(!d) return; tab('notebook'); nbEdit(null,{kind:'study',title:en?d.title_en:d.title_es,verse_ref:en?d.ref_en:d.ref_es,body:`📖 ${en?d.verse_en:d.verse_es}\n\n`+nbTemplate('study')}); }
@@ -37,7 +33,7 @@ async function streakModal(y,m){
   let cells=Array(lead).fill('<div class="d none"></div>').join(''), act=0, les=0;
   for(let d=1;d<=last.getDate();d++){ const k=f(new Date(y,m,d)), a=state.days[k], on=(a?.xp||0)>0; if(on){ act++; les+=a.lessons||0; } cells+=`<div class="d ${on?'on':''} ${k===localDate()?'today':''}">${on?'🔥':d}</div>`; }
   const py=m===0?y-1:y, pm=m===0?11:m-1, ny=m===11?y+1:y, nm=m===11?0:m+1, future=new Date(ny,nm,1)>now;
-  openModal('smodal',`<div class="center"><div style="font-size:54px">🔥</div><h3 style="font-size:28px;font-weight:900">${liveStreak()} ${L(liveStreak()===1?'día de racha':'días de racha','day streak')}</h3><p class="muted" style="font-weight:600">🛡️ ${state.user.shields||0} ${L('escudos: salvan tu racha si fallas un día','shields: they save your streak if you miss a day')}</p></div>
+  openModal('smodal',`<div class="center"><div style="font-size:54px">🔥</div><h3 style="font-size:28px;font-weight:900">${liveStreak()} ${L(liveStreak()===1?'día de racha':'días de racha','day streak')}</h3><p class="muted" style="font-weight:600">🛡️ ${state.user.shields||0} ${L('escudos: salvan tu racha si fallas un día','shields: they save your streak if you miss a day')}</p>${!isKid()&&liveStreak()>0?`<button class="btn btn-sun btn-sm" style="margin-top:10px" onclick="shareCard('streak')">↗ ${L('Presumir mi racha','Share my streak')}</button>`:''}</div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin-top:18px"><button class="btn btn-white btn-sm" onclick="streakModal(${py},${pm})">‹</button><b>${monthName(y,m)}</b><button class="btn btn-white btn-sm" ${future?'disabled':''} onclick="streakModal(${ny},${nm})">›</button></div>
   <div class="cal">${names.map(n=>`<div class="h">${n}</div>`).join('')}${cells}</div>
   <p class="center muted" style="font-weight:700;margin-top:14px">${act} ${L(act===1?'día activo':'días activos',act===1?'active day':'active days')} · ${les} ${L(les===1?'lección':'lecciones',les===1?'lesson':'lessons')} ${L('este mes','this month')}</p>
@@ -215,7 +211,7 @@ function gameGate(){
 function gameShell(title,inner){ $('main').innerHTML=`<div style="display:flex;align-items:center;gap:12px;margin-bottom:18px"><button class="btn btn-white btn-sm" onclick="tab('games')">←</button><h1 class="h1" style="margin:0">${title}</h1></div>${inner}`; window.scrollTo(0,0); }
 function gameEnd(xp,msg){
   award(xp).then(()=>{});
-  $('game-end').innerHTML=`<div class="win" style="padding:18px 0"><div class="big" style="font-size:64px">🏆</div><h2>${msg}</h2><div style="margin:12px 0"><span class="chip">⭐ +${xp} XP</span></div><button class="btn btn-primary" onclick="tab('games')">${L('Más juegos','More games')}</button></div>`;
+  $('game-end').innerHTML=`<div class="win" style="padding:18px 0"><div class="fx-pop">${lucerito(110,'wow')}</div><h2>${msg}</h2><div style="margin:12px 0"><span class="chip">⭐ +${xp} XP</span></div><button class="btn btn-primary" onclick="tab('games')">${L('Más juegos','More games')}</button></div>`; fxConfetti();
 }
 function vGames(){
   const left=gamesLeft(), en=state.lang==='en';
