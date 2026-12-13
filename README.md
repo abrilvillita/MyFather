@@ -17,13 +17,15 @@ Lecciones cortas, rachas y retos para toda la familia, en español e inglés.
 
 | | |
 |---|---|
+| 📖 **Biblia completa** | Subrayados, notas, búsqueda, imagen para compartir y preguntas al Tutor |
+| 🧭 **Descubre** | Cómo leer la Biblia, la Trinidad, el origen del cristianismo y versículos para empezar |
 | 🛤️ **Caminos de lecciones** | Biblia, Iglesia, Vida y Valores, con ejercicios interactivos |
 | 🔥 **Rachas y metas** | Calendario de racha, meta diaria, XP y escudos |
 | ❤️ **Vidas y tienda** | Luces de Fe (moneda virtual), potenciadores y personajes |
 | 🎄 **Adviento** | Una puerta nueva cada día hasta Navidad |
 | 🕊️ **Devocional y versículo** | Algo breve para cada día |
 | 📓 **Cuaderno** | Apuntes, oraciones y gratitud con distintos diseños |
-| 🧩 **Juegos** | Sopa de letras, memorama y ordenar el versículo |
+| 🧩 **Juegos** | Sopa de letras, memorama, ordenar versículos y libros, ¿quién soy? |
 | 💬 **Tutor** | Respuestas preparadas y, para mayores de 13, explicaciones con IA |
 | 👨‍👩‍👧 **Modo niños** | Cuentas autorizadas por un adulto, sin IA ni secciones para adultos |
 
@@ -33,12 +35,17 @@ Lecciones cortas, rachas y retos para toda la familia, en español e inglés.
 
 ```
 index.html        la app
-js/               lecciones, ejercicios, tienda, juegos y Tutor
+js/               lecciones, Biblia, ejercicios, tienda, juegos y Tutor
+data/bible/       textos bíblicos (Reina-Valera 1909 y World English Bible)
 css/              estilos de la app y de las páginas informativas
 *.html            acerca de, privacidad, términos y ayuda
 ```
 
 Este repositorio contiene solo el sitio público. El servidor, la base de datos y las herramientas de administración se mantienen aparte, y ninguna llave secreta pertenece aquí.
+
+## 📜 Textos bíblicos
+
+Reina-Valera 1909 (español) y World English Bible (inglés), ambos de dominio público, tomados de [eBible.org](https://ebible.org).
 
 ## 🔒 Seguridad y privacidad
 

@@ -93,6 +93,7 @@ function fxReveal(){
 
 // ── Tarjetas para compartir (1080×1920, formato historia) ──
 let fxDone=null;   // última lección terminada
+let fxPassage=null; // versículos elegidos en la Biblia
 const fxImg=src=>new Promise(res=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>res(null); i.src=src; });
 function fxWrap(x,text,max){ const out=[]; let line=''; String(text).split(/\s+/).forEach(w=>{ const t=line?line+' '+w:w; if(x.measureText(t).width>max && line){ out.push(line); line=w; } else line=t; }); if(line) out.push(line); return out; }
 function fxBox(x,l,t,w,h,r,fill){ x.beginPath(); x.moveTo(l+r,t); x.arcTo(l+w,t,l+w,t+h,r); x.arcTo(l+w,t+h,l,t+h,r); x.arcTo(l,t+h,l,t,r); x.arcTo(l,t,l+w,t,r); x.closePath(); x.fillStyle=fill; x.fill(); }
@@ -105,11 +106,13 @@ async function fxCard(kind){
   const star=await fxImg('data:image/svg+xml;charset=utf-8,'+encodeURIComponent(lucerito(300,kind==='verse'?'happy':'wow')));
   if(star) x.drawImage(star,390,130,300,300);
   let tag, big, sub;
-  if(kind==='verse'){ const v=state.verse; tag=L('VERSÍCULO DEL DÍA','VERSE OF THE DAY'); big='“'+String(en?v.verse_en:v.verse_es).replace(/^["“”\s]+|["“”\s]+$/g,'')+'”'; sub=en?v.ref_en:v.ref_es; }
+  if(kind==='passage'){ tag=L('DE MI BIBLIA','FROM MY BIBLE'); big='“'+fxPassage.text+'”'; sub=fxPassage.ref; }
+  else if(kind==='verse'){ const v=state.verse; tag=L('VERSÍCULO DEL DÍA','VERSE OF THE DAY'); big='“'+String(en?v.verse_en:v.verse_es).replace(/^["“”\s]+|["“”\s]+$/g,'')+'”'; sub=en?v.ref_en:v.ref_es; }
   else if(kind==='streak'){ const n=liveStreak(); tag=L('MI RACHA','MY STREAK'); big='🔥 '+n; sub=L(n===1?'día aprendiendo la Biblia':'días aprendiendo la Biblia',n===1?'day learning the Bible':'days learning the Bible'); }
   else { tag=L('LECCIÓN COMPLETADA','LESSON COMPLETE'); big=fxDone?.title||''; sub=fxDone?.perfect?L('¡Sin ningún error! 🏆','Not a single mistake! 🏆'):L('¡Un paso más! 🎉','One more step! 🎉'); }
   let size=kind==='streak'?230:kind==='lesson'?80:66, lines, lh;
-  const font=()=>kind==='verse'?`italic 500 ${size}px Lora, Georgia, serif`:`900 ${size}px Nunito, sans-serif`;
+  const quote=kind==='verse'||kind==='passage';
+  const font=()=>quote?`italic 500 ${size}px Lora, Georgia, serif`:`900 ${size}px Nunito, sans-serif`;
   do{ x.font=font(); lines=fxWrap(x,big,790); lh=size*1.34; if(lines.length*lh<=680) break; size-=4; }while(size>30);
   x.font='700 46px Nunito, sans-serif'; const subs=fxWrap(x,sub,790);
   const y0=170+lh/2, h=170+lines.length*lh+60+subs.length*62+40, top=Math.max(490,(1920-h)/2+60);

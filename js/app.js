@@ -89,23 +89,24 @@ function inAdventSeason(){ const n=new Date(), m=n.getMonth(), d=n.getDate(); re
 function adventYear(){ const n=new Date(); return n.getMonth()===0?n.getFullYear()-1:n.getFullYear(); }
 
 function menu(){
-  const k=isKid(), m=[['home','🏠',L('Inicio','Home')],['learn','📖',L('Aprender','Learn')]];
+  const k=isKid(), m=[['home','🏠',L('Inicio','Home')],['bible','📖',L('Biblia','Bible')],['learn','🎓',L('Aprender','Learn')],['school','🧭',L('Descubre','Discover')]];
   if(inAdventSeason()) m.push(['advent','🎄',L('Adviento','Advent')]);
   m.push(['today','☀️',L('Devocional','Devotional')],['chat','💬',L('Tutor IA','AI Tutor')],['notebook','📓',k?L('Mi diario','My journal'):L('Cuaderno','Notebook')],['games','🧩',L('Juegos','Games')],['store','🛍️',L('Tienda','Store')]);
   if(!k) m.push(['haven','🕊️',L('Un espacio para ti','A place for you')],['churches','⛪',L('Iglesias','Churches')]);
   m.push(['plans','⭐',L('Planes','Plans')],['account','👤',L('Mi cuenta','My account')]);
   return m;
 }
-const MAIN_TABS=['home','learn','chat','notebook'];
+const MAIN_TABS=['home','bible','learn','chat'];
 function tab(t){ if(!state.user){ show('login'); return; } state.tab=t; renderApp(); window.scrollTo(0,0); }
 function renderApp(){
   const m=menu(), on=k=>state.tab===k||(k==='games'&&state.tab==='quiz');
   const bar=[...m.filter(x=>MAIN_TABS.includes(x[0])),['more','☰',L('Más','More')]];
   $('side').innerHTML=m.map(([k,e,n])=>`<button class="${on(k)?'on':''}" onclick="tab('${k}')"><span class="e">${e}</span>${n}</button>`).join('');
   $('tabbar').innerHTML=bar.map(([k,e,n])=>`<button class="${state.tab===k||(k==='more'&&!MAIN_TABS.includes(state.tab))?'on':''}" onclick="tab('${k}')"><span class="e">${e}</span>${n}</button>`).join('');
-  const v={home:vHome,learn:vLearn,advent:vAdvent,chat:vChat,quiz:vQuiz,today:vToday,notebook:vNotebook,games:vGames,store:vStore,haven:vHaven,churches:vChurches,plans:vPlans,account:vAccount,more:vMore}[state.tab]||vHome;
+  const v={home:vHome,bible:vBible,school:vSchool,learn:vLearn,advent:vAdvent,chat:vChat,quiz:vQuiz,today:vToday,notebook:vNotebook,games:vGames,store:vStore,haven:vHaven,churches:vChurches,plans:vPlans,account:vAccount,more:vMore}[state.tab]||vHome;
   $('main').innerHTML=v();
   if(state.tab==='chat') chatInit();
+  if(state.tab==='bible') bibInit();
   if(state.tab==='churches') churchesInit();
   if(state.tab==='notebook') nbInit();
   updateChips(); show('app');
@@ -161,6 +162,8 @@ function vHome(){
   <div class="grid2" style="margin-bottom:0"><div class="card verse-card" style="margin-bottom:0!important"><span class="tag sun">${L('Versículo del día','Verse of the day')}</span><div class="verse">${esc(vt)}</div><b style="color:#9a6a00">${esc(vr)}</b><div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn btn-white btn-sm" onclick="shareVerse()">↗ ${L('Compartir','Share')}</button><button class="btn btn-white btn-sm" onclick="verseToNote()">📓 ${L('Guardar','Save')}</button><button class="btn btn-white btn-sm" onclick="askAbout('${L('Explícame','Explain')} ${esc(vr)}')">💬</button></div></div>
   <div class="card" style="display:flex;flex-direction:column;gap:8px"><span class="tag">${L('Devocional de la semana','This week\'s devotional')}</span>${d?`<h3 style="font-size:21px;font-weight:900">${esc(dtitle)}</h3><p class="muted" style="font-weight:600;line-height:1.65;flex:1">${esc(dtxt)}</p><div style="display:flex;gap:10px;align-items:center"><button class="btn btn-primary btn-sm" onclick="tab('today')">${L('Leer devocional','Read devotional')}</button>${read?`<span class="chip">✅ ${L('Leído hoy','Read today')}</span>`:''}</div>`:`<p class="muted" style="font-weight:600">${L('Pronto habrá un devocional aquí.','A devotional will be here soon.')}</p>`}</div></div>
   <div class="quick" style="margin-top:22px">
+    <div class="card click" onclick="tab('bible')"><span class="e">📖</span>${L('Mi Biblia','My Bible')}</div>
+    <div class="card click" onclick="tab('school')"><span class="e">🧭</span>${L('Descubre','Discover')}</div>
     <div class="card click" onclick="tab('games')"><span class="e">🧩</span>${L('Juegos y Quiz','Games & Quiz')}</div>
     <div class="card click" onclick="tab('notebook')"><span class="e">📓</span>${isKid()?L('Mi diario','My journal'):L('Cuaderno','Notebook')}</div>
     <div class="card click" onclick="tab('store')"><span class="e">🛍️</span>${L('Tienda','Store')}</div>
@@ -321,7 +324,7 @@ async function sendChat(){
   bubble('me',esc(txt));
   const risk=riskReply(txt,state.lang,isKid());
   if(risk){ bubble('ai',nl2(risk)); return; } // primero la seguridad
-  const c1=getCapa1(txt);
+  const c1=state.skipCanned?null:getCapa1(txt); state.skipCanned=false;
   if(c1 && !needsDeep(txt)){ bubble('ai',renderReply(c1)); state.chat.push({role:'user',content:txt},{role:'assistant',content:c1}); return; } // Capa 1: gratis
   if(isKid()){ bubble('ai',L('¡Buena pregunta! 🌟 Para esto es mejor preguntarle a mamá, papá o tu maestro. Mientras tanto, ¡explora las lecciones y el quiz!','Great question! 🌟 For this one it is best to ask mom, dad or your teacher. Meanwhile, explore the lessons and the quiz!')); return; }
   if(aiLeft()<=0){ bubble('ai',`${L('Usaste todos tus mensajes de IA de este mes. Con Premium tienes muchos más cada mes.','You have used all your AI messages this month. Premium gives you many more each month.')}<div style="margin-top:8px"><button class="btn btn-primary btn-sm" onclick="tab('plans')">${L('Ver Premium','See Premium')}</button></div>`); return; }
@@ -420,7 +423,7 @@ const mxn = n => '$'+Number(n).toLocaleString(state.lang==='en'?'en-US':'es-MX')
 const PNAME = { premium:['Premium · 30 días','Premium · 30 days'], premium_year:['Premium · 1 año','Premium · 1 year'], coins_100:['100 Luces de Fe','100 Faith Lights'], coins_300:['300 Luces de Fe','300 Faith Lights'], coins_800:['800 Luces de Fe','800 Faith Lights'] };
 function plansHTML(){
   const li=a=>a.map(x=>`<li>${x}</li>`).join('');
-  const free=[L('Primeras lecciones de cada ruta','First lessons of every path'),L('5 vidas que se recargan solas','5 hearts that refill on their own'),L('15 mensajes de IA al mes','15 AI messages a month'),L('Adviento, devocional, quiz y cuaderno','Advent, devotional, quiz and notebook'),L('3 juegos al día','3 games a day')];
+  const free=[L('Primeras lecciones de cada ruta','First lessons of every path'),L('5 vidas que se recargan solas','5 hearts that refill on their own'),L('15 mensajes de IA al mes','15 AI messages a month'),L('Biblia completa con subrayados y notas','Full Bible with highlights and notes'),L('Adviento, devocional, quiz y cuaderno','Advent, devotional, quiz and notebook'),L('3 juegos al día','3 games a day')];
   const prem=[L('Todas las lecciones y rutas, más nuevas cada mes','Every lesson and path, plus new ones each month'),L('Vidas ilimitadas ❤️','Unlimited hearts ❤️'),L('400 mensajes de IA y respuestas profundas','400 AI messages and deep answers'),L('Doble de Luces ✨ en cada actividad','Double Lights ✨ on every activity'),L('Fotos en tu cuaderno 📷','Photos in your notebook 📷'),L('Juegos ilimitados y avatares exclusivos 👑','Unlimited games and exclusive avatars 👑')];
   const go=p=>state.user?`checkout('${p}')`:`show('signup')`;
   const freeCard=`<div class="card plan"><div class="pname">${L('Gratis','Free')}</div><div class="price">$0</div><ul>${li(free)}</ul><button class="btn btn-white btn-block" onclick="${state.user?`tab('home')`:`show('signup')`}">${state.user?L('Tu plan actual','Your plan'):L('Empezar gratis','Start free')}</button></div>`;
@@ -522,7 +525,7 @@ function buildPublic(){
   $('page-landing').innerHTML=`<div class="wrap"><div class="nav"><div class="logo"><img src="logo.svg?v=7" alt="">MyFather</div><div class="nav-r"><button class="btn btn-link" onclick="toggleLang()">🌐 ${state.lang==='es'?'EN':'ES'}</button><button class="btn btn-white btn-sm" onclick="show('login')">${L('Entrar','Sign in')}</button><button class="btn btn-primary btn-sm" onclick="show('signup')">${L('Crear cuenta','Sign up')}</button></div></div>
   ${fxHero()}
   ${adv?`<div class="advent-banner"><div><h3>🎄 ${L('Calendario de Adviento','Advent Calendar')}</h3><div style="opacity:.9;font-weight:600">${L('Una puerta nueva cada día hasta Navidad. Gratis para todos.','A new door every day until Christmas. Free for everyone.')}</div></div><button class="btn btn-sun" onclick="show('signup')">${L('Abrir mi calendario','Open my calendar')}</button></div>`:''}
-  <div class="feat-grid">${[['🛤️',L('Lecciones tipo juego','Game-style lessons'),L('Un camino de lecciones cortas, para adultos y para niños.','A path of short lessons, for adults and kids.')],['🔥',L('Racha y XP','Streak and XP'),L('Practica un poco cada día y mira cómo creces.','Practice a little each day and watch yourself grow.')],['💬',L('Tutor con IA','AI tutor'),L('Pregunta lo que quieras; responde con versículos.','Ask anything; it answers with Scripture.')],['🎯','Quiz',L('Pon a prueba lo aprendido.','Test what you have learned.')]].map(f=>`<div class="card feat"><div class="ico">${f[0]}</div><h3>${f[1]}</h3><p class="muted" style="font-weight:600">${f[2]}</p></div>`).join('')}</div>
+  <div class="feat-grid">${[['📖',L('Biblia completa','The whole Bible'),L('Subraya, anota y pregunta sobre cualquier versículo.','Highlight, take notes and ask about any verse.')],['🛤️',L('Lecciones tipo juego','Game-style lessons'),L('Un camino de lecciones cortas, para adultos y para niños.','A path of short lessons, for adults and kids.')],['🔥',L('Racha y XP','Streak and XP'),L('Practica un poco cada día y mira cómo creces.','Practice a little each day and watch yourself grow.')],['💬',L('Tutor con IA','AI tutor'),L('Pregunta lo que quieras; responde con versículos.','Ask anything; it answers with Scripture.')],['🎯','Quiz',L('Pon a prueba lo aprendido.','Test what you have learned.')]].map(f=>`<div class="card feat"><div class="ico">${f[0]}</div><h3>${f[1]}</h3><p class="muted" style="font-weight:600">${f[2]}</p></div>`).join('')}</div>
   ${fxSections()}
   <h2 class="sec-title">${L('Planes simples','Simple plans')}</h2><p class="sec-sub">${L('Empieza gratis. Mejora cuando quieras.','Start free. Upgrade whenever you like.')}</p>${plansHTML()}
   ${fxCta()}
