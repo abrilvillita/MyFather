@@ -69,7 +69,7 @@ async function loadUserData(){
   state.progress={}; (p.data||[]).forEach(r=>state.progress[r.lesson_id]=r);
   state.aiUsed=a.data?.msgs_used||0;
   state.days={}; (ad.data||[]).forEach(r=>state.days[r.day]={xp:r.xp,lessons:r.lessons});
-  await Promise.all([loadHearts(),loadGoals()]);
+  await Promise.all([loadHearts(),loadGoals(),loadPlayer()]);
 }
 async function hydrate(session){
   let prof=null;
@@ -93,20 +93,24 @@ function menu(){
   if(inAdventSeason()) m.push(['advent','🎄',L('Adviento','Advent')]);
   m.push(['today','☀️',L('Devocional','Devotional')],['chat','💬',L('Tutor IA','AI Tutor')],['notebook','📓',k?L('Mi diario','My journal'):L('Cuaderno','Notebook')],['games','🧩',L('Juegos','Games')],['store','🛍️',L('Tienda','Store')]);
   if(!k) m.push(['haven','🕊️',L('Un espacio para ti','A place for you')],['churches','⛪',L('Iglesias','Churches')]);
-  m.push(['plans','⭐',L('Planes','Plans')],['account','👤',L('Mi cuenta','My account')]);
+  if(!k) m.push(['league','🏆',L('Ligas','Leagues')],['friends','👥',L('Amigos','Friends')]);
+  m.push(['profile','🙂',L('Mi perfil','My profile')],['plans','⭐',L('Planes','Plans')],['account','⚙️',L('Ajustes','Settings')]);
   return m;
 }
-const MAIN_TABS=['home','bible','learn','practice'];
+const mainTabs=()=>isKid()?['home','bible','learn','practice']:['home','bible','learn','practice','league'];
 function tab(t){ if(!state.user){ show('login'); return; } state.tab=t; renderApp(); window.scrollTo(0,0); }
 function renderApp(){
   const m=menu(), on=k=>state.tab===k||(k==='games'&&state.tab==='quiz');
-  const bar=[...m.filter(x=>MAIN_TABS.includes(x[0])),['more','☰',L('Más','More')]];
+  const bar=[...mainTabs().map(k=>m.find(x=>x[0]===k)),['more','☰',L('Más','More')]];
   $('side').innerHTML=m.map(([k,e,n])=>`<button class="${on(k)?'on':''}" onclick="tab('${k}')"><span class="e">${e}</span>${n}</button>`).join('');
-  $('tabbar').innerHTML=bar.map(([k,e,n])=>`<button class="${state.tab===k||(k==='more'&&!MAIN_TABS.includes(state.tab))?'on':''}" onclick="tab('${k}')"><span class="e">${e}</span>${n}</button>`).join('');
-  const v={home:vHome,bible:vBible,school:vSchool,practice:vPractice,learn:vLearn,advent:vAdvent,chat:vChat,quiz:vQuiz,today:vToday,notebook:vNotebook,games:vGames,store:vStore,haven:vHaven,churches:vChurches,plans:vPlans,account:vAccount,more:vMore}[state.tab]||vHome;
+  $('tabbar').innerHTML=bar.map(([k,e,n])=>`<button class="${state.tab===k||(k==='more'&&!mainTabs().includes(state.tab))?'on':''}" onclick="tab('${k}')"><span class="e">${e}</span>${n}</button>`).join('');
+  const v={home:vHome,bible:vBible,school:vSchool,practice:vPractice,league:vLeague,friends:vFriends,profile:vProfile,avatar:vAvatar,learn:vLearn,advent:vAdvent,chat:vChat,quiz:vQuiz,today:vToday,notebook:vNotebook,games:vGames,store:vStore,haven:vHaven,churches:vChurches,plans:vPlans,account:vAccount,more:vMore}[state.tab]||vHome;
   $('main').innerHTML=v();
   if(state.tab==='chat') chatInit();
   if(state.tab==='bible') bibInit();
+  if(state.tab==='league') leagueInit();
+  if(state.tab==='friends') friendsInit();
+  if(state.tab==='profile') profileInit();
   if(state.tab==='churches') churchesInit();
   if(state.tab==='notebook') nbInit();
   updateChips(); show('app');
@@ -115,10 +119,10 @@ function updateChips(){
   const u=state.user; if(!u||!$('chips')) return;
   const boost=u.boost_until&&new Date(u.boost_until)>new Date()?`<span class="chip" title="x2">⚡ ${Math.ceil((new Date(u.boost_until)-new Date())/60000)}m</span>`:'';
   const hearts=isKid()?'':`<span class="chip btn-like" onclick="heartsModal(false)" title="${L('Vidas','Hearts')}">❤️ ${state.hearts.unl?'∞':state.hearts.n}</span>`;
-  $('chips').innerHTML=`<span class="chip btn-like" onclick="streakModal()" title="${L('Racha','Streak')}">🔥 ${liveStreak()}</span>${hearts}<span class="chip btn-like" onclick="tab('store')" title="${L('Luces de Fe','Faith Lights')}">✨ ${u.coins||0}</span>${boost}<span class="chip hide-m" title="XP">⭐ ${u.xp||0}</span><span class="chip btn-like hide-m" onclick="toggleLang()">🌐 ${state.lang==='es'?'EN':'ES'}</span><span class="avatar fr-${esc(u.frame||'none')}" style="--s:38px;cursor:pointer" onclick="profileModal()">${esc(u.avatar||'🕊️')}</span>`;
+  $('chips').innerHTML=`<span class="chip btn-like" onclick="streakModal()" title="${L('Racha','Streak')}">🔥 ${liveStreak()}</span>${hearts}<span class="chip btn-like" onclick="tab('store')" title="${L('Luces de Fe','Faith Lights')}">✨ ${u.coins||0}</span>${boost}<span class="chip hide-m" title="XP">⭐ ${u.xp||0}</span><span class="chip btn-like hide-m" onclick="toggleLang()">🌐 ${state.lang==='es'?'EN':'ES'}</span>${myAvatar(38,"tab('profile')")}`;
 }
 
-function vMore(){ return `<h1 class="h1">${L('Más','More')}</h1><div class="quick" style="margin-top:14px">${menu().filter(x=>!MAIN_TABS.includes(x[0])).map(([k,e,n])=>`<div class="card click" onclick="tab('${k}')"><span class="e">${e}</span>${n}</div>`).join('')}<div class="card click" onclick="signOut()"><span class="e">🚪</span>${L('Cerrar sesión','Sign out')}</div></div>`; }
+function vMore(){ return `<h1 class="h1">${L('Más','More')}</h1><div class="quick" style="margin-top:14px">${menu().filter(x=>!mainTabs().includes(x[0])).map(([k,e,n])=>`<div class="card click" onclick="tab('${k}')"><span class="e">${e}</span>${n}</div>`).join('')}<div class="card click" onclick="signOut()"><span class="e">🚪</span>${L('Cerrar sesión','Sign out')}</div></div>`; }
 
 // ══════════════ Actividad (racha + XP + Luces, lo valida el servidor) ══════════════
 async function award(xp,lessons=0){
@@ -160,7 +164,7 @@ function vHome(){
   ${monthCard()}
   ${advN!==null?`<div class="card advent-mini" onclick="tab('advent')"><div class="big">🎄</div><div style="flex:1"><b style="font-size:18px">${L('Calendario de Adviento','Advent Calendar')}</b><div style="opacity:.85;font-weight:600">${L('Ya puedes abrir la puerta de hoy','Today\'s door is ready to open')}</div></div><span class="btn btn-sun btn-sm">${L('Abrir','Open')}</span></div>`:''}
   ${nxt?`<div class="card click" style="margin-bottom:18px;display:flex;gap:16px;align-items:center" onclick="openLesson('${nxt.slug}')"><div class="node" style="width:64px;height:64px;font-size:28px;box-shadow:0 5px 0 var(--blue-d);flex-shrink:0">${nxt.emoji||'📖'}</div><div style="flex:1"><span class="tag">${L('Continuar aprendiendo','Keep learning')}</span><div style="font-weight:900;font-size:19px;margin-top:4px">${esc(en?nxt.title_en:nxt.title_es)}</div><div class="muted" style="font-weight:600">⏱ ${nxt.duration_min||5} min</div></div><span class="btn btn-primary btn-sm hide-m">${L('Empezar','Start')}</span></div>`:''}
-  <div class="grid2" style="margin-bottom:0"><div class="card verse-card" style="margin-bottom:0!important"><span class="tag sun">${L('Versículo del día','Verse of the day')}</span><div class="verse">${esc(vt)}</div><b style="color:#9a6a00">${esc(vr)}</b><div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn btn-white btn-sm" onclick="shareVerse()">↗ ${L('Compartir','Share')}</button><button class="btn btn-white btn-sm" onclick="verseToNote()">📓 ${L('Guardar','Save')}</button><button class="btn btn-white btn-sm" onclick="askAbout('${L('Explícame','Explain')} ${esc(vr)}')">💬</button></div></div>
+  <div class="grid2" style="margin-bottom:0"><div class="card verse-card" style="margin-bottom:0!important"><span class="tag sun">${L('Versículo del día','Verse of the day')}</span><div class="verse">${esc(vt)}</div><b style="color:#9a6a00">${esc(vr)}</b><div style="margin-top:14px;display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn btn-white btn-sm" onclick="shareVerse()">↗ ${L('Compartir','Share')}</button><button class="btn btn-white btn-sm" onclick="verseToNote()">📓 ${L('Guardar','Save')}</button>${socialOn()?`<button class="btn btn-white btn-sm" onclick="postDaily()">📰 ${L('Publicar','Post')}</button>`:''}<button class="btn btn-white btn-sm" onclick="askAbout('${L('Explícame','Explain')} ${esc(vr)}')">💬</button></div></div>
   <div class="card" style="display:flex;flex-direction:column;gap:8px"><span class="tag">${L('Devocional de la semana','This week\'s devotional')}</span>${d?`<h3 style="font-size:21px;font-weight:900">${esc(dtitle)}</h3><p class="muted" style="font-weight:600;line-height:1.65;flex:1">${esc(dtxt)}</p><div style="display:flex;gap:10px;align-items:center"><button class="btn btn-primary btn-sm" onclick="tab('today')">${L('Leer devocional','Read devotional')}</button>${read?`<span class="chip">✅ ${L('Leído hoy','Read today')}</span>`:''}</div>`:`<p class="muted" style="font-weight:600">${L('Pronto habrá un devocional aquí.','A devotional will be here soon.')}</p>`}</div></div>
   <div class="quick" style="margin-top:22px">
     <div class="card click" onclick="tab('bible')"><span class="e">📖</span>${L('Mi Biblia','My Bible')}</div>
@@ -393,7 +397,7 @@ function vAccount(){
   const u=state.user, a=ageOf(u.birthdate), en=state.lang==='en';
   const exp=u.plan_expires_at?new Date(u.plan_expires_at).toLocaleDateString(en?'en-US':'es-MX',{day:'numeric',month:'long',year:'numeric'}):null;
   return `<h1 class="h1">${L('Mi cuenta','My account')}</h1>
-  <div class="card" style="margin:18px 0;display:flex;gap:22px;align-items:center;flex-wrap:wrap"><span class="avatar fr-${esc(u.frame||'none')}" style="--s:84px">${esc(u.avatar||'🕊️')}</span><div style="flex:1;min-width:160px"><div style="font-size:24px;font-weight:900">${esc(u.name)}</div><div class="muted" style="font-weight:600">${esc(u.email)}</div></div><button class="btn btn-white btn-sm" onclick="profileModal()">✏️ ${L('Editar perfil','Edit profile')}</button></div>
+  <div class="card" style="margin:18px 0;display:flex;gap:22px;align-items:center;flex-wrap:wrap">${myAvatar(84)}<div style="flex:1;min-width:160px"><div style="font-size:24px;font-weight:900">${esc(u.name)}</div><div class="muted" style="font-weight:600">${esc(u.email)}</div></div><button class="btn btn-white btn-sm" onclick="tab('profile')">🙂 ${L('Ver mi perfil','View my profile')}</button></div>
   <div class="card" style="margin-bottom:18px">
   <div class="row"><span class="muted">${L('Tipo de cuenta','Account type')}</span><b>${isKid()?L('Niño/a 🌟','Kid 🌟'):isTeen()?L('Adolescente','Teen'):L('Adulto','Adult')}${a!==null?` · ${a} ${L('años','yrs')}`:''}</b></div>
   <div class="row"><span class="muted">Plan</span><b>${isPremium()?'Premium ⭐':L('Gratis','Free')}${isPremium()&&exp?` · ${L('hasta','until')} ${exp}`:''}</b></div>
@@ -403,6 +407,7 @@ function vAccount(){
   <div class="row"><span class="muted">${L('Mensajes IA este mes','AI messages this month')}</span><b>${state.aiUsed} / ${(isPremium()?AI_LIMIT.premium:AI_LIMIT.free)+(u.extra_msgs||0)}</b></div></div>
   <p class="muted" style="font-size:13px;font-weight:600;margin-bottom:18px">${isKid()?L('Las cuentas de niño se mantienen en modo niños para protegerlos. Si necesitas ayuda, escríbenos.','Kid accounts stay in kids mode to keep them safe. If you need help, write to us.'):''}</p>
   <div style="display:flex;gap:12px;flex-wrap:wrap"><button class="btn btn-white" onclick="toggleLang()">🌐 ${en?'Español':'English'}</button><button class="btn btn-white" onclick="Sfx.toggle();renderApp()">${Sfx.on()?'🔊 '+L('Sonido: sí','Sound: on'):'🔇 '+L('Sonido: no','Sound: off')}</button><button class="btn btn-white" onclick="tab('plans')">⭐ ${L('Planes','Plans')}</button><button class="btn btn-white" onclick="supportModal()">🛟 ${L('Ayuda y soporte','Help & support')}</button><button class="btn btn-white" onclick="signOut()">🚪 ${L('Cerrar sesión','Sign out')}</button></div>
+  ${accountSettingsHTML()}
   <p class="muted" style="font-size:13px;font-weight:600;margin-top:22px"><a href="terms.html" target="_blank">${L('Términos','Terms')}</a> · <a href="privacy.html" target="_blank">${L('Privacidad','Privacy')}</a></p>`;
 }
 
@@ -455,7 +460,7 @@ function recoveryModal(){
   document.body.appendChild(m);
 }
 async function saveNewPass(){ const p=$('rc-pass').value; if(p.length<6) return toast(L('Mínimo 6 caracteres','At least 6 characters')); const {error}=await db.auth.updateUser({password:p}); if(error) return toast(niceErr(error)); $('rmodal').remove(); toast(L('Contraseña actualizada ✓','Password updated ✓')); }
-async function signOut(){ await db.auth.signOut(); state.user=null; document.body.classList.remove('kids'); show('landing'); }
+async function signOut(){ await db.auth.signOut(); state.user=null; state.player=null; document.body.classList.remove('kids'); show('landing'); }
 function enterApp(){ state.tab='home'; renderApp(); const q=new URLSearchParams(location.search); if(q.get('payment')){ history.replaceState(null,'',location.pathname); if(q.get('payment')==='success'){ toast(L('¡Gracias! Tu plan se activa en unos instantes ⭐','Thank you! Your plan activates in a moment ⭐')); [4000,12000].forEach(ms=>setTimeout(async()=>{ const s=(await db.auth.getSession()).data.session; if(s){ await hydrate(s); renderApp(); } },ms)); } } if(!localStorage.getItem('mf-goal-seen')) setTimeout(()=>{ if(state.user) goalModal(true); },1200); }
 function toggleLang(){ state.lang=state.lang==='es'?'en':'es'; localStorage.setItem('mf-lang',state.lang); document.documentElement.lang=state.lang; buildPublic(); if(state.user){ renderApp(); } else { const a=document.querySelector('.page.active'); if(a) show(a.id.replace('page-','')); } }
 

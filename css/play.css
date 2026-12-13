@@ -38,6 +38,7 @@
 .p-hero p{font-weight:600;color:var(--muted);font-size:14px}
 .p-hero.c-blue{background:linear-gradient(150deg,#fff,var(--blue-l))}
 .p-hero.c-sun{background:linear-gradient(150deg,#fff,var(--sun-l))}
+.p-hero.c-leaf{background:linear-gradient(150deg,#fff,#d6f5e5)}
 
 .month-card{display:flex;gap:16px;align-items:center;margin-bottom:18px}
 .month-card b{display:block;font-size:18px;margin:4px 0 6px}
@@ -54,3 +55,9 @@
 .stamp.on{opacity:1;border-style:solid;border-color:var(--sun);background:var(--sun-l);transform:rotate(-2deg)}
 .stamp.on:nth-child(even){transform:rotate(2deg)}
 .stamp.on div{filter:none}
+
+.fc{display:block;width:100%;min-height:230px;border:3px solid var(--line);border-radius:24px;background:#fff;box-shadow:0 6px 0 var(--line);padding:28px 20px;margin:10px 0 18px;color:var(--ink);animation:fbin .25s}
+.fc b{display:block;font-size:32px;font-weight:900;margin-bottom:16px}
+.fc p{font-size:17px;font-weight:600;color:var(--muted)}
+.fc.back{background:var(--sun-l);border-color:var(--sun)}
+.fc.back p{color:var(--ink);font-size:20px}

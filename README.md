@@ -18,6 +18,9 @@ Lecciones cortas, rachas y retos para toda la familia, en español e inglés.
 | | |
 |---|---|
 | 📖 **Biblia completa** | Subrayados, notas, búsqueda, imagen para compartir y preguntas al Tutor |
+| 💪 **Práctica** | Repaso de tus lecciones, Parejas locas y tarjetas de palabras de la fe |
+| 🏆 **Ligas y amigos** | Divisiones semanales, seguir a amigos, rachas juntos y novedades (opcional, sin cuentas infantiles) |
+| 🙂 **Avatar y perfil** | Personaje editable, ropa, disfraces, medallas y logros |
 | 🧭 **Descubre** | Cómo leer la Biblia, la Trinidad, el origen del cristianismo y versículos para empezar |
 | 🛤️ **Caminos de lecciones** | Biblia, Iglesia, Vida y Valores, con ejercicios interactivos |
 | 🔥 **Rachas y metas** | Calendario de racha, meta diaria, XP y escudos |

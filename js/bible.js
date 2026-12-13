@@ -85,13 +85,14 @@ function bibTap(v){
   const {b,c}=state.bib;
   s.innerHTML=`<div class="sh-top"><b>${bibRef(b,c,[...bibSel])}</b><button class="x" onclick="bibClearSel()">✕</button></div>
   <div class="sh-colors">${BIB_COLORS.map(k=>`<button class="swatch hl-${k}" onclick="bibColor('${k}')" aria-label="${k}"></button>`).join('')}<button class="swatch none" onclick="bibColor(null)" aria-label="${L('Quitar subrayado','Remove highlight')}">⌫</button></div>
-  <div class="sh-acts"><button onclick="bibNote(${Math.min(...bibSel)})"><span>📝</span>${L('Nota','Note')}</button>${isKid()?'':`<button onclick="bibAsk()"><span>💬</span>${L('Preguntar','Ask')}</button>`}<button onclick="bibShare()"><span>🖼️</span>${L('Imagen','Image')}</button><button onclick="bibCopy()"><span>📋</span>${L('Copiar','Copy')}</button></div>`;
+  <div class="sh-acts"><button onclick="bibNote(${Math.min(...bibSel)})"><span>📝</span>${L('Nota','Note')}</button>${isKid()?'':`<button onclick="bibAsk()"><span>💬</span>${L('Preguntar','Ask')}</button>`}<button onclick="bibShare()"><span>🖼️</span>${L('Imagen','Image')}</button><button onclick="bibCopy()"><span>📋</span>${L('Copiar','Copy')}</button>${socialOn()?`<button onclick="bibPost()"><span>📰</span>${L('Publicar','Post')}</button>`:''}</div>`;
   // que la barra no tape el versículo recién tocado
   if(bibSel.has(v)){
     const r=el.getBoundingClientRect(), tope=innerHeight-parseFloat(getComputedStyle(s).bottom)-s.offsetHeight-8;
     if(r.bottom>tope) window.scrollBy({top:Math.min(r.bottom-tope,r.top-130),behavior:'smooth'});
   }
 }
+function bibPost(){ const {b,c}=state.bib, v=Math.min(...bibSel); bibClearSel(); postVerse(b,c,v); }
 const bibSelText = () => [...bibSel].sort((x,y)=>x-y).map(v=>bibText[v-1]).join(' ');
 function bibCopy(){ const {b,c}=state.bib; navigator.clipboard?.writeText(`“${bibSelText()}” — ${bibRef(b,c,[...bibSel])}`).then(()=>toast(L('Copiado 📋','Copied 📋'))); bibClearSel(); }
 function bibShare(){

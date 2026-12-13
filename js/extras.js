@@ -89,6 +89,8 @@ function vStore(){
   <div class="shop-sec">${L('Para tu aventura','For your journey')}</div><div class="shop-grid">${useCards}</div>
   <div class="shop-sec">${L('Personajes','Characters')}</div><div class="shop-grid">${av}</div>
   <div class="shop-sec">${L('Marcos de perfil','Profile frames')}</div><div class="shop-grid">${fr}</div>
+  <div class="shop-sec">${L('Medallas para tu perfil','Medals for your profile')}</div><div class="shop-grid">${items.filter(i=>i.kind==='medal').map(i=>`<div class="card item"><div class="ic">${i.value}</div><b>${esc(nameOf(i))}</b>${(u.owned||[]).includes(i.id)?`<button class="btn btn-green btn-sm" disabled>✓ ${L('En tu perfil','On your profile')}</button>`:`<button class="btn btn-sun btn-sm" onclick="this.disabled=true;buyItem('${i.id}')">✨ ${i.price}</button>`}</div>`).join('')}</div>
+  <div class="shop-sec">${L('Ropa y disfraces','Clothes and costumes')}</div><div class="card center">${myAvatar(96)}<p class="muted" style="font-weight:700;margin:8px 0 12px">${L('Pastorcito, ángel, rey mago, Noé, David y más.','Shepherd, angel, wise king, Noah, David and more.')}</p><button class="btn btn-primary" onclick="openAvatarEditor()">✨ ${L('Vestir mi avatar','Dress my avatar')}</button></div>
   <div class="shop-sec">${L('Conseguir más Luces','Get more Lights')}</div>${state.v5?'':`<p class="muted" style="font-weight:600;margin-bottom:10px">${L('Muy pronto.','Coming soon.')}</p>`}<div class="shop-grid" style="grid-template-columns:repeat(auto-fit,minmax(240px,1fr))">${packs}</div>
   <p class="muted" style="font-size:13px;font-weight:600;margin-top:14px">${L('Pago seguro con Mercado Pago. Las Luces se acreditan en unos segundos.','Secure payment with Mercado Pago. Lights are credited within seconds.')}</p>`;
 }
@@ -209,10 +211,12 @@ function gameGate(){
   openModal('gmodal',`<div class="center"><div style="font-size:50px">🧩</div><h3 style="font-size:22px;font-weight:900;margin:6px 0">${L('Ya jugaste tus 3 juegos de hoy','You played your 3 games today')}</h3><p class="muted" style="font-weight:600">${L('Vuelve mañana o hazte Premium para jugar sin límite.','Come back tomorrow or go Premium for unlimited play.')}</p><button class="btn btn-primary btn-block" style="margin-top:14px" onclick="closeModal('gmodal');tab('plans')">⭐ ${L('Ver Premium','See Premium')}</button><button class="btn btn-link" onclick="closeModal('gmodal')">${L('Cerrar','Close')}</button></div>`);
   return false;
 }
-function gameShell(title,inner){ $('main').innerHTML=`<div style="display:flex;align-items:center;gap:12px;margin-bottom:18px"><button class="btn btn-white btn-sm" onclick="tab('games')">←</button><h1 class="h1" style="margin:0">${title}</h1></div>${inner}`; window.scrollTo(0,0); }
+// las actividades abiertas desde Práctica regresan a Práctica
+const gameHome = () => state.tab==='practice'?'practice':'games';
+function gameShell(title,inner){ $('main').innerHTML=`<div style="display:flex;align-items:center;gap:12px;margin-bottom:18px"><button class="btn btn-white btn-sm" onclick="tab('${gameHome()}')">←</button><h1 class="h1" style="margin:0">${title}</h1></div>${inner}`; window.scrollTo(0,0); }
 function gameEnd(xp,msg){
   award(xp).then(()=>{});
-  $('game-end').innerHTML=`<div class="win" style="padding:18px 0"><div class="fx-pop">${lucerito(110,'wow')}</div><h2>${msg}</h2><div style="margin:12px 0"><span class="chip">⭐ +${xp} XP</span></div><button class="btn btn-primary" onclick="tab('games')">${L('Más juegos','More games')}</button></div>`; fxConfetti();
+  $('game-end').innerHTML=`<div class="win" style="padding:18px 0"><div class="fx-pop">${lucerito(110,'wow')}</div><h2>${msg}</h2><div style="margin:12px 0"><span class="chip">⭐ +${xp} XP</span></div><button class="btn btn-primary" onclick="tab('${gameHome()}')">${gameHome()==='practice'?L('Seguir practicando','Keep practicing'):L('Más juegos','More games')}</button></div>`; fxConfetti();
 }
 function vGames(){
   const left=gamesLeft(), en=state.lang==='en';

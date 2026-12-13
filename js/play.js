@@ -238,8 +238,55 @@ function vPractice(){
   return `<h1 class="h1">💪 ${L('Práctica','Practice')}</h1><p class="h-sub">${L('Refuerza lo que ya aprendiste. Practicar no quita vidas y cuenta para tu racha.','Strengthen what you learned. Practice never costs hearts and counts for your streak.')}</p>
   ${hurt?`<div class="note">❤️ ${L('Termina una práctica y recuperas una vida.','Finish a practice and get one heart back.')}</div>`:''}
   <div class="grid2"><div class="card click p-hero c-blue" onclick="startPractice()"><span class="e">🧠</span><h3>${L('Repaso inteligente','Smart review')}</h3><p>${done.length?L('Una mezcla de tus lecciones, empezando por lo que más te costó.','A mix from your lessons, starting with what was hardest.'):L('Se activa al terminar tu primera lección.','Unlocks after your first lesson.')}</p></div>
-  <div class="card click p-hero c-sun" onclick="startMadness()"><span class="e">⚡</span><h3>${L('Parejas locas','Match madness')}</h3><p>${L('Une todas las parejas que puedas en 60 segundos.','Match as many pairs as you can in 60 seconds.')}</p></div></div>
+  <div class="card click p-hero c-sun" onclick="startMadness()"><span class="e">⚡</span><h3>${L('Parejas locas','Match madness')}</h3><p>${L('Une todas las parejas que puedas en 60 segundos.','Match as many pairs as you can in 60 seconds.')}</p></div>
+  <div class="card click p-hero c-leaf" onclick="startCards()"><span class="e">🃏</span><h3>${L('Tarjetas','Flashcards')}</h3><p>${L('Aprende las palabras de la fe: gracia, pacto, adviento y más.','Learn the words of faith: grace, covenant, advent and more.')}</p></div></div>
   ${done.length?`<div class="shop-sec">${L('Repetir una lección','Review a lesson')}</div><div class="card">${done.slice().sort((a,b)=>(w[b.slug]||0)-(w[a.slug]||0)).map(l=>`<div class="row"><span>${l.emoji||'📖'} <b>${esc(en?l.title_en:l.title_es)}</b>${w[l.slug]?` <span class="tag sun">${L('repásala','review it')}</span>`:''}</span><button class="btn btn-white btn-sm" onclick="startPractice('${l.slug}')">${L('Practicar','Practice')}</button></div>`).join('')}</div>`:''}`;
+}
+
+// ══════════════ TARJETAS (palabras de la fe) ══════════════
+const VOCAB=[
+ ['Gracia','Grace','Un regalo de Dios que no se gana: se recibe.','A gift from God that is not earned: it is received.'],
+ ['Fe','Faith','Confiar en Dios aunque todavía no veas el resultado.','Trusting God even before you see the result.'],
+ ['Evangelio','Gospel','Significa «buena noticia»: lo que Dios hizo por nosotros en Jesús.','It means "good news": what God did for us in Jesus.'],
+ ['Parábola','Parable','Historia sencilla que Jesús usaba para enseñar algo profundo.','A simple story Jesus used to teach something deep.'],
+ ['Salmo','Psalm','Canto u oración poética. Hay 150 en la Biblia.','A song or poetic prayer. There are 150 in the Bible.'],
+ ['Apóstol','Apostle','Significa «enviado»: alguien mandado a llevar el mensaje.','It means "one who is sent" to carry the message.'],
+ ['Discípulo','Disciple','Alguien que aprende siguiendo a su maestro.','Someone who learns by following a teacher.'],
+ ['Profeta','Prophet','Persona que hablaba al pueblo de parte de Dios.','Someone who spoke to the people on behalf of God.'],
+ ['Pacto','Covenant','Un compromiso solemne entre Dios y su pueblo.','A solemn commitment between God and his people.'],
+ ['Arrepentimiento','Repentance','Cambiar de rumbo: reconocer el error y volver a Dios.','Changing direction: owning the wrong and turning to God.'],
+ ['Redención','Redemption','Rescatar a alguien pagando el precio.','Rescuing someone by paying the price.'],
+ ['Misericordia','Mercy','Compasión que perdona en lugar de castigar.','Compassion that forgives instead of punishing.'],
+ ['Adviento','Advent','Las semanas de espera antes de Navidad.','The weeks of waiting before Christmas.'],
+ ['Emanuel','Immanuel','Nombre que significa «Dios con nosotros».','A name meaning "God with us".'],
+ ['Mesías','Messiah','Significa «ungido»: el salvador prometido. En griego, Cristo.','It means "anointed one": the promised savior. In Greek, Christ.'],
+ ['Amén','Amen','«Así sea» o «es verdad».','"So be it" or "it is true".'],
+ ['Aleluya','Hallelujah','«Alaben al Señor».','"Praise the Lord".'],
+ ['Hosanna','Hosanna','Grito de «¡sálvanos!» que se volvió alabanza.','A cry of "save us!" that became praise.'],
+ ['Bienaventurado','Blessed','Dichoso, feliz de verdad.','Truly happy and fortunate.'],
+ ['Epístola','Epistle','Una carta. Muchas del Nuevo Testamento son de Pablo.','A letter. Many in the New Testament are from Paul.'],
+ ['Génesis','Genesis','Significa «origen» o «principio».','It means "origin" or "beginning".'],
+ ['Éxodo','Exodus','Significa «salida»: Israel deja Egipto.','It means "going out": Israel leaves Egypt.'],
+ ['Santificar','Sanctify','Apartar algo o a alguien para Dios.','To set something or someone apart for God.'],
+ ['Diezmo','Tithe','La décima parte que se apartaba como ofrenda.','A tenth set aside as an offering.'],
+];
+let FC=null;
+function startCards(){ FC={ list:shuffle(VOCAB).slice(0,10), i:0, back:false, again:[], rounds:0 }; gameShell(L('🃏 Tarjetas','🃏 Flashcards'),'<div id="gm"></div><div id="game-end"></div>'); fcDraw(); }
+function fcDraw(){
+  const c=FC.list[FC.i], en=state.lang==='en';
+  $('gm').innerHTML=`<p class="muted center" style="font-weight:800">${FC.i+1} / ${FC.list.length}</p><button class="fc ${FC.back?'back':''}" onclick="fcFlip()"><b>${esc(c[en?1:0])}</b><p>${FC.back?esc(c[en?3:2]):L('Toca para ver qué significa','Tap to see what it means')}</p></button>
+  ${FC.back?`<div class="grid2"><button class="btn btn-white btn-block" onclick="fcNext(false)">🔁 ${L('Verla otra vez','See it again')}</button><button class="btn btn-green btn-block" onclick="fcNext(true)">✓ ${L('Ya la sé','I know it')}</button></div>`:''}`;
+}
+function fcFlip(){ FC.back=!FC.back; Sfx.play('tap'); fcDraw(); }
+function fcNext(known){
+  if(!known) FC.again.push(FC.list[FC.i]);
+  FC.i++; FC.back=false;
+  if(FC.i<FC.list.length) return fcDraw();
+  if(FC.again.length){ FC.list=FC.again; FC.again=[]; FC.i=0; return fcDraw(); }
+  $('gm').innerHTML=''; Sfx.play('win');
+  const key='mf-fc-'+localDate(), first=!localStorage.getItem(key); localStorage.setItem(key,'1');
+  if(first) gameEnd(10,L('¡Te sabes las 10!','You know all 10!'));
+  else $('game-end').innerHTML=`<div class="win" style="padding:18px 0"><div class="fx-pop">${lucerito(110,'wow')}</div><h2>${L('¡Te sabes las 10!','You know all 10!')}</h2><button class="btn btn-primary" style="margin-top:12px" onclick="tab('practice')">${L('Seguir practicando','Keep practicing')}</button></div>`;
 }
 
 // ══════════════ PAREJAS LOCAS ══════════════
