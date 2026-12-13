@@ -61,3 +61,16 @@
 .fc p{font-size:17px;font-weight:600;color:var(--muted)}
 .fc.back{background:var(--sun-l);border-color:var(--sun)}
 .fc.back p{color:var(--ink);font-size:20px}
+
+.rep{display:block;margin:26px auto 0;border:0;background:none;color:var(--muted);font-weight:800;font-size:13px;padding:8px}
+.bub .rep{margin:8px 0 0;padding:0;font-size:12px}
+.rep-list{display:flex;flex-direction:column;gap:2px;margin-bottom:10px}
+.cam-sum{margin-bottom:8px;text-align:center}
+.cam-sum .bar{height:12px;border-radius:9px;background:var(--line2);margin-top:8px;overflow:hidden}
+.cam-sum .bar i{display:block;height:100%;background:var(--green)}
+.cam-list{padding:8px;max-height:60vh;overflow-y:auto}
+.cam-row{display:flex;align-items:center;gap:10px;width:100%;border:0;background:none;text-align:left;padding:10px;border-radius:12px;color:var(--ink);font-size:15px}
+.cam-row b{flex:1}
+.cam-row small{color:var(--muted);font-weight:800}
+.cam-row.on{background:var(--blue-l)}
+.cam-row[disabled]{opacity:.5}

@@ -18,6 +18,7 @@ Lecciones cortas, rachas y retos para toda la familia, en español e inglés.
 | | |
 |---|---|
 | 📖 **Biblia completa** | Subrayados, notas, búsqueda, imagen para compartir y preguntas al Tutor |
+| 🗺️ **El Camino** | 300 niveles de versículos con ejercicios, repaso y cofres |
 | 💪 **Práctica** | Repaso de tus lecciones, Parejas locas y tarjetas de palabras de la fe |
 | 🏆 **Ligas y amigos** | Divisiones semanales, seguir a amigos, rachas juntos y novedades (opcional, sin cuentas infantiles) |
 | 🙂 **Avatar y perfil** | Personaje editable, ropa, disfraces, medallas y logros |

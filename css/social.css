@@ -62,3 +62,7 @@
   .tabbar button{min-width:0;font-size:10.5px}
   .av-grid{grid-template-columns:repeat(3,1fr)}
 }
+
+.cheers{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+.cheers .pill{font-size:13px;padding:6px 12px}
+.cheers .pill[disabled]{opacity:.6}

@@ -14,7 +14,7 @@ const PRICES = { premium:159, premium_year:1390 };                  // MXN, pago
 const GOAL = [null,{n:1,es:'Casual',en:'Casual'},{n:2,es:'Regular',en:'Regular'},{n:3,es:'En serio',en:'Serious'},{n:5,es:'Intenso',en:'Intense'}];
 
 const _l0 = localStorage.getItem('mf-lang') || ((navigator.language||'es').toLowerCase().startsWith('en')?'en':'es');
-const state = { user:null, lang:_l0, tab:'home', v5:false, track:'biblia',
+const state = { user:null, lang:_l0, tab:'home', v5:false, track:'camino',
   lessons:[], progress:{}, verse:null, devo:null, devos:[], store:[], days:{}, hearts:{n:5,next:0,unl:false},
   aiUsed:0, quiz:null, chat:[], busy:false };
 
@@ -181,9 +181,10 @@ function vHome(){
 // ══════════════ APRENDER (rutas + camino) ══════════════
 const LEVEL = { basic:['Básico','Basic'], intermediate:['Intermedio','Intermediate'], advanced:['Avanzado','Advanced'] };
 const trackOf = l => l.track||'biblia';
-function tracksFor(){ return isKid()
+const CAM_TRACK=()=>['camino','🗺️',L('Camino','Path'),L('300 niveles para aprender versículos','300 levels to learn verses')];
+function tracksFor(){ return [CAM_TRACK(),...(isKid()
   ? [['biblia','📖',L('Biblia','Bible'),L('Historias y enseñanzas de la Biblia','Bible stories and teachings')],['valores','💛',L('Valores','Values'),L('Cómo vivir lo que Jesús enseña','How to live what Jesus teaches')]]
-  : [['biblia','📖',L('Biblia','Bible'),L('Los grandes relatos y enseñanzas de la Biblia','The great stories and teachings of the Bible')],['iglesia','⛪',L('La Iglesia','The Church'),L('Congregación, misioneros, diezmo, Evangelios y más','Congregation, missionaries, giving, the Gospels and more')],['vida','🌱',L('Fe y vida','Faith & Life'),L('Fe en el mundo de hoy: redes, dinero, trabajo, dudas','Faith in today\'s world: social media, money, work, doubts')]]; }
+  : [['biblia','📖',L('Biblia','Bible'),L('Los grandes relatos y enseñanzas de la Biblia','The great stories and teachings of the Bible')],['iglesia','⛪',L('La Iglesia','The Church'),L('Congregación, misioneros, diezmo, Evangelios y más','Congregation, missionaries, giving, the Gospels and more')],['vida','🌱',L('Fe y vida','Faith & Life'),L('Fe en el mundo de hoy: redes, dinero, trabajo, dudas','Faith in today\'s world: social media, money, work, doubts')]])]; }
 const myLessons = t => state.lessons.filter(l=>!!l.is_kids===isKid() && (!t||trackOf(l)===t)).sort((a,b)=>a.order_num-b.order_num);
 const freeN = l => FREE_BY_TRACK[trackOf(l)]||5;
 function canOpen(l){ return isPremium() || l.order_num<=freeN(l) || !!state.progress[l.slug]; }
@@ -192,7 +193,8 @@ function setTrack(t){ state.track=t; renderApp(); }
 function vLearn(){
   const tr=tracksFor(); if(!tr.some(x=>x[0]===state.track)) state.track=tr[0][0];
   const cur=tr.find(x=>x[0]===state.track), ls=myLessons(state.track);
-  const head=`<h1 class="h1">${L('Aprender','Learn')}</h1><div class="tracks">${tr.map(([k,e,n])=>`<button class="pill ${k===state.track?'on':''}" onclick="setTrack('${k}')">${e} ${n} <small>${myLessons(k).filter(l=>state.progress[l.slug]?.completed).length}/${myLessons(k).length}</small></button>`).join('')}</div>`;
+  const head=`<h1 class="h1">${L('Aprender','Learn')}</h1><div class="tracks">${tr.map(([k,e,n])=>`<button class="pill ${k===state.track?'on':''}" onclick="setTrack('${k}')">${e} ${n} <small>${k==='camino'?`${camCount()}/${CAMINO_N}`:`${myLessons(k).filter(l=>state.progress[l.slug]?.completed).length}/${myLessons(k).length}`}</small></button>`).join('')}</div>`;
+  if(state.track==='camino') return head+`<p class="h-sub">${cur[3]}</p>`+vCamino();
   if(!ls.length) return head+`<div class="empty">${L('Cargando lecciones…','Loading lessons…')}</div>`;
   const doneN=ls.filter(l=>state.progress[l.slug]?.completed).length;
   let html=head+`<p class="h-sub">${cur[3]} · ${doneN} / ${ls.length} ${L('completadas','completed')}</p><div class="path">`;
@@ -269,7 +271,7 @@ async function sendChat(){
   const risk=riskReply(txt,state.lang,isKid());
   if(risk){ bubble('ai',nl2(risk)); return; } // primero la seguridad
   const c1=state.skipCanned?null:getCapa1(txt); state.skipCanned=false;
-  if(c1 && !needsDeep(txt)){ bubble('ai',renderReply(c1)); state.chat.push({role:'user',content:txt},{role:'assistant',content:c1}); return; } // Capa 1: gratis
+  if(c1 && !needsDeep(txt)){ state.chat.push({role:'user',content:txt},{role:'assistant',content:c1}); bubble('ai',renderReply(c1)+repLink(`reportTutor(${state.chat.length-2})`)); return; } // Capa 1: gratis
   if(isKid()){ bubble('ai',L('¡Buena pregunta! 🌟 Para esto es mejor preguntarle a mamá, papá o tu maestro. Mientras tanto, ¡explora las lecciones y el quiz!','Great question! 🌟 For this one it is best to ask mom, dad or your teacher. Meanwhile, explore the lessons and the quiz!')); return; }
   if(aiLeft()<=0){ bubble('ai',`${L('Usaste todos tus mensajes de IA de este mes. Con Premium tienes muchos más cada mes.','You have used all your AI messages this month. Premium gives you many more each month.')}<div style="margin-top:8px"><button class="btn btn-primary btn-sm" onclick="tab('plans')">${L('Ver Premium','See Premium')}</button></div>`); return; }
   const wait=bubble('ai','<div class="dots"><span></span><span></span><span></span></div>'); state.busy=true;
@@ -279,7 +281,7 @@ async function sendChat(){
     wait.remove();
     if(r.status===429){ bubble('ai',L('Alcanzaste tu límite de mensajes IA de este mes.','You reached your AI message limit for this month.')); state.aiUsed=99999; }
     else if(!r.ok) throw new Error(r.status);
-    else{ const d=await r.json(); const reply=d.content?.[0]?.text||L('No pude responder. Intenta de nuevo.','I could not answer. Please try again.'); state.chat.push({role:'user',content:txt},{role:'assistant',content:reply}); state.aiUsed++; bubble('ai',renderReply(reply)); }
+    else{ const d=await r.json(); const reply=d.content?.[0]?.text||L('No pude responder. Intenta de nuevo.','I could not answer. Please try again.'); state.chat.push({role:'user',content:txt},{role:'assistant',content:reply}); state.aiUsed++; bubble('ai',renderReply(reply)+repLink(`reportTutor(${state.chat.length-2})`)); }
   }catch(e){ wait.remove(); bubble('ai',L('Hubo un problema de conexión. Intenta de nuevo.','Connection problem. Please try again.')); }
   state.busy=false;
 }

@@ -104,6 +104,7 @@ async function profileInit(){
   box.innerHTML=`${back}<div class="card pf-head">${avatarHTML(p,120)}<p class="muted">${L('desde','since')} ${sinceText(p.joined)}${p.follows_me?' · '+L('te sigue','follows you'):''}</p><div class="pf-acts">${followBtn(p)}</div></div>
   <div class="pf-follow"><span><b>${p.following_n}</b> ${L('siguiendo','following')}</span><span><b>${p.followers}</b> ${L('seguidores','followers')}</span><span><b>${divIco(p.division)}</b> ${divName(p.division)}</span></div>
   ${p.friend_streak!==null&&p.friend_streak!==undefined?`<div class="card fstreak"><span>🤝</span><div><b>${L(`Racha juntos: ${p.friend_streak} día${p.friend_streak===1?'':'s'}`,`Streak together: ${p.friend_streak} day${p.friend_streak===1?'':'s'}`)}</b><small>${p.friend_streak?L('Practiquen los dos hoy para que siga creciendo.','Both practice today to keep it going.'):L('Practiquen el mismo día para empezarla.','Practice on the same day to start it.')}</small></div></div>`:''}
+  <div class="shop-sec">${L('Mándale ánimos','Cheer them on')}</div>${cheerRow(p.username)}
   ${statsHTML([['🔥',p.streak,L('días de racha','day streak')],['⭐',p.xp||0,'XP'],['📚',p.lessons,L('lecciones','lessons')]])}
   <div class="shop-sec">${L('Medallas mensuales','Monthly medals')}</div><div class="card">${p.medals.length?medalsBlock(p.medals):`<p class="muted" style="font-weight:600">${L('Todavía no tiene medallas.','No medals yet.')}</p>`}</div>
   <div class="pf-acts" style="margin-top:20px"><button class="btn btn-link" onclick="reportUser('${esc(p.username)}')">🚩 ${L('Reportar','Report')}</button><button class="btn btn-link" style="color:var(--red)" onclick="blockUser('${esc(p.username)}')">🚫 ${L('Bloquear','Block')}</button></div>`;
@@ -158,8 +159,19 @@ async function friendsInit(){
     data.forEach(async(e,i)=>{ if(e.kind!=='verse') return; const book=await bibBook(e.d.b).catch(()=>null), el=$('fv-'+i); if(el&&book) el.textContent='“'+(book[e.d.c-1]?.[e.d.v-1]||'')+'”'; });
   }
 }
+// ánimos: mensajes ya escritos (no hay texto libre entre personas)
+const CHEERS=[['🙏','Amén','Amen'],['💪','¡Ánimo!','Keep going!'],['🎉','¡Felicidades!','Congrats!'],['🕊️','Oro por ti','Praying for you'],['✨','Bendiciones','Blessings']];
+const cheerText=k=>{ const c=CHEERS[k-1]||CHEERS[0]; return `${c[0]} ${L(c[1],c[2])}`; };
+const cheerRow=(u,kinds=[1,2,3,4,5])=>`<div class="cheers">${kinds.map(k=>`<button class="pill" onclick="sendCheer('${esc(u)}',${k},this)">${cheerText(k)}</button>`).join('')}</div>`;
+async function sendCheer(u,k,btn){
+  btn.disabled=true;
+  const { error }=await rpc('social_cheer',{uname:u,k});
+  if(error){ btn.disabled=false; return toast(/too_many/.test(error.message)?L('Ya mandaste muchos hoy. ¡Mañana más!','You sent many today. More tomorrow!'):L('No se pudo enviar','Could not send')); }
+  btn.classList.add('on'); Sfx.play('ok'); toast(L(`Enviado a @${u}`,`Sent to @${u}`));
+}
 function feedText(e,me){
   const d=e.d;
+  if(e.kind==='cheer') return L(`te mandó: ${cheerText(d.k)}`,`sent you: ${cheerText(d.k)}`);
   if(e.kind==='verse') return me?L('compartiste un versículo','shared a verse'):L('compartió un versículo','shared a verse');
   if(e.kind==='active') return L(`está practicando hoy · 🔥 ${d.streak}`,`is practicing today · 🔥 ${d.streak}`);
   if(e.kind==='avatar') return L('cambió su avatar ✨','changed their avatar ✨');
@@ -173,7 +185,7 @@ function feedText(e,me){
 }
 function feedCard(e,i){
   const w=e.who, me=w.me, name=me?L('Tú','You'):'@'+esc(w.username), d=e.d, text=feedText(e,me);
-  return `<div class="card feed"><div class="feed-top" ${me?'':`onclick="openProfile('${esc(w.username)}')"`}>${avatarHTML(w,44)}<div style="flex:1"><b>${name}</b> ${text}</div></div>${e.kind==='verse'?`<div class="feed-verse" onclick="bibOpen(${+d.b},${+d.c},${+d.v})"><p class="verse" id="fv-${i}">…</p><b>${esc(bibRef(d.b,d.c,[d.v]))}</b></div>`:''}${e.kind==='follower'&&!w.following?`<div style="margin-top:10px">${followBtn(w)}</div>`:''}</div>`;
+  return `<div class="card feed"><div class="feed-top" ${me?'':`onclick="openProfile('${esc(w.username)}')"`}>${avatarHTML(w,44)}<div style="flex:1"><b>${name}</b> ${text}</div></div>${!me&&e.kind!=='follower'?cheerRow(w.username,e.kind==='cheer'?[1,4,5]:[1,2,3]):''}${e.kind==='verse'?`<div class="feed-verse" onclick="bibOpen(${+d.b},${+d.c},${+d.v})"><p class="verse" id="fv-${i}">…</p><b>${esc(bibRef(d.b,d.c,[d.v]))}</b></div>`:''}${e.kind==='follower'&&!w.following?`<div style="margin-top:10px">${followBtn(w)}</div>`:''}</div>`;
 }
 async function findPeople(q){
   q=q.trim().replace(/^@/,''); const out=$('fr-res'); if(!out) return;

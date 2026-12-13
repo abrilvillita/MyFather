@@ -117,7 +117,7 @@ function drawLesson(){
   const scroll=el.dataset.i===String(i)?el.querySelector('.ov-body')?.scrollTop:0;
   el.dataset.i=i;
   el.innerHTML=`<div class="ov-top"><button class="x" onclick="closeLesson()">✕</button><div class="bar"><i style="width:${Math.round((i+(a?.done?1:0))/steps.length*100)}%"></i></div>${LS.combo>=2?`<span class="combo">🔥 ${LS.combo}</span>`:''}${heartsHTML()}</div>
-  <div class="ov-body">${body}</div>
+  <div class="ov-body">${body}${repLink('reportStep()')}</div>
   <div class="ov-foot ${a?.done?(a.ok?'good':'miss'):''}">${fb}<div class="ov-foot-in">${i>0&&!isEx?`<button class="btn btn-white" onclick="lessonStep(-1)">←</button>`:''}<button class="btn btn-green btn-block" ${isEx&&!a?.done?'disabled':''} onclick="lessonStep(1)">${last?L('Terminar','Finish'):L('Continuar','Continue')}</button></div></div>`;
   el.querySelector('.ov-body').scrollTop=scroll||0;
 }
@@ -228,8 +228,9 @@ function practiceSteps(only){
   const out=shuffle(pool).slice(0,9); if(out.length) out.push(makeMatch(lang));
   return out;
 }
-function startPractice(slug){
+async function startPractice(slug){
   const only=slug&&state.lessons.find(l=>l.slug===slug), steps=practiceSteps(only);
+  if(!only){ const extra=await camPractice(); if(extra.length){ const end=steps.pop()||makeMatch(state.lang); steps.push(...extra,end); } }
   if(!steps.length) return toast(L('Primero completa una lección 😉','Finish a lesson first 😉'));
   startRun(steps,{ practice:true });
 }
@@ -237,7 +238,7 @@ function vPractice(){
   const done=doneLessons(), w=weak(), en=state.lang==='en', hurt=!isKid()&&!isPremium()&&state.hearts.n<5;
   return `<h1 class="h1">💪 ${L('Práctica','Practice')}</h1><p class="h-sub">${L('Refuerza lo que ya aprendiste. Practicar no quita vidas y cuenta para tu racha.','Strengthen what you learned. Practice never costs hearts and counts for your streak.')}</p>
   ${hurt?`<div class="note">❤️ ${L('Termina una práctica y recuperas una vida.','Finish a practice and get one heart back.')}</div>`:''}
-  <div class="grid2"><div class="card click p-hero c-blue" onclick="startPractice()"><span class="e">🧠</span><h3>${L('Repaso inteligente','Smart review')}</h3><p>${done.length?L('Una mezcla de tus lecciones, empezando por lo que más te costó.','A mix from your lessons, starting with what was hardest.'):L('Se activa al terminar tu primera lección.','Unlocks after your first lesson.')}</p></div>
+  <div class="grid2"><div class="card click p-hero c-blue" onclick="startPractice()"><span class="e">🧠</span><h3>${L('Repaso inteligente','Smart review')}</h3><p>${done.length||camCount()?L('Una mezcla de tus lecciones, empezando por lo que más te costó.','A mix from your lessons, starting with what was hardest.'):L('Se activa al terminar tu primera lección.','Unlocks after your first lesson.')}</p></div>
   <div class="card click p-hero c-sun" onclick="startMadness()"><span class="e">⚡</span><h3>${L('Parejas locas','Match madness')}</h3><p>${L('Une todas las parejas que puedas en 60 segundos.','Match as many pairs as you can in 60 seconds.')}</p></div>
   <div class="card click p-hero c-leaf" onclick="startCards()"><span class="e">🃏</span><h3>${L('Tarjetas','Flashcards')}</h3><p>${L('Aprende las palabras de la fe: gracia, pacto, adviento y más.','Learn the words of faith: grace, covenant, advent and more.')}</p></div></div>
   ${done.length?`<div class="shop-sec">${L('Repetir una lección','Review a lesson')}</div><div class="card">${done.slice().sort((a,b)=>(w[b.slug]||0)-(w[a.slug]||0)).map(l=>`<div class="row"><span>${l.emoji||'📖'} <b>${esc(en?l.title_en:l.title_es)}</b>${w[l.slug]?` <span class="tag sun">${L('repásala','review it')}</span>`:''}</span><button class="btn btn-white btn-sm" onclick="startPractice('${l.slug}')">${L('Practicar','Practice')}</button></div>`).join('')}</div>`:''}`;
