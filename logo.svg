@@ -1,0 +1,26 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" role="img" aria-label="MyFather">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0.35" y2="1">
+      <stop offset="0" stop-color="#5A93FF"/>
+      <stop offset="1" stop-color="#2F6BFF"/>
+    </linearGradient>
+    <clipPath id="sq"><rect width="512" height="512" rx="120"/></clipPath>
+  </defs>
+  <g clip-path="url(#sq)">
+    <rect width="512" height="512" fill="#1F4FD1"/>
+    <rect width="512" height="482" rx="112" fill="url(#bg)"/>
+    <circle cx="256" cy="178" r="138" fill="#FFF1CC" opacity=".16"/>
+  </g>
+  <!-- cruz de luz -->
+  <g fill="#FFC21A">
+    <rect x="228" y="62" width="56" height="212" rx="24"/>
+    <rect x="166" y="120" width="180" height="56" rx="24"/>
+  </g>
+  <!-- destellos -->
+  <path d="M112 118q6 30 36 36q-30 6-36 36q-6-30-36-36q30-6 36-36z" fill="#FFF1CC"/>
+  <path d="M400 190q4 20 24 24q-20 4-24 24q-4-20-24-24q20-4 24-24z" fill="#FFF1CC"/>
+  <!-- libro abierto -->
+  <path d="M62 306c70-24 136-14 194 30c58-44 124-54 194-30v112c-68-18-134-8-194 30c-60-38-126-48-194-30z" fill="#EADFC8"/>
+  <path d="M82 284c66-20 122-8 174 32c52-40 108-52 174-32v112c-62-14-120-2-174 32c-54-34-112-46-174-32z" fill="#FFF9EF"/>
+  <path d="M256 316v112" stroke="#EADFC8" stroke-width="12" stroke-linecap="round"/>
+</svg>

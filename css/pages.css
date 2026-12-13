@@ -1,0 +1,19 @@
+/* Páginas informativas: misma estética que la app */
+*{box-sizing:border-box}
+body{margin:0;background:#FFF9EF;color:#2A2540;font:16px/1.7 'Nunito',system-ui,sans-serif}
+a{color:#2F6BFF;font-weight:700}
+a:focus-visible{outline:3px solid #FFB400;outline-offset:3px;border-radius:4px}
+header,main,footer{max-width:780px;margin:0 auto;padding-left:20px;padding-right:20px}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:20px;padding-bottom:8px}
+.brand{display:flex;align-items:center;gap:10px;font-size:22px;font-weight:900;text-decoration:none}
+.brand img{width:40px;height:40px}
+.btn{background:#2F6BFF;color:#fff;border-radius:16px;border-bottom:4px solid #1F4FD1;padding:9px 18px;text-decoration:none;font-weight:900;white-space:nowrap}
+main{padding-top:12px;padding-bottom:28px}
+.sheet{background:#fff;border:2px solid #EADFC8;border-bottom-width:6px;border-radius:26px;padding:28px clamp(18px,5vw,40px)}
+h1{font-size:clamp(28px,6vw,38px);font-weight:900;line-height:1.15;margin:4px 0 16px}
+h2{font-size:20px;font-weight:900;margin:30px 0 6px}
+p{margin:10px 0}
+hr{border:0;border-top:2px solid #EADFC8;margin:36px 0}
+small{color:#7C7690}
+footer{padding-bottom:36px}
+footer nav{display:flex;flex-wrap:wrap;gap:18px;justify-content:center;font-size:14px}
